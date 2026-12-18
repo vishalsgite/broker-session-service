@@ -1,0 +1,85 @@
+spring:
+  application:
+    name: broker-session-service
+  datasource:
+    url: ${BSS_JDBC_URL}
+    username: ${BSS_DB_USER}
+    password: ${BSS_DB_PASSWORD}
+    hikari:
+      schema: ${BSS_DB_SCHEMA:broker_session}
+      maximum-pool-size: 8
+      connection-timeout: 3000
+  flyway:
+    default-schema: ${BSS_DB_SCHEMA:broker_session}
+    schemas: ${BSS_DB_SCHEMA:broker_session}
+    create-schemas: false
+    clean-disabled: true
+server:
+  port: ${BSS_PORT:8443}
+  ssl:
+    enabled: true
+    key-store: ${BSS_TLS_KEYSTORE:file:/run/secrets/bss.p12}
+    key-store-type: PKCS12
+    key-store-password: ${BSS_TLS_PASSWORD:}
+  tomcat:
+    accesslog:
+      enabled: false
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    include-exception: false
+    include-path: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+        session:
+          include: brokerSession
+bss:
+  scope:
+    owner: ${BSS_PLATFORM_OWNER}
+    provider: KITE
+    account: ${BSS_KITE_ACCOUNT}
+    application: ${BSS_APPLICATION}
+  api-key: ${BSS_KITE_API_KEY}
+  api-secret: ${BSS_KITE_API_SECRET}
+  encryption-key: ${BSS_ENCRYPTION_KEY}
+  owner-token: ${BSS_OWNER_TOKEN}
+  api-base: ${BSS_KITE_API_BASE:https://api.kite.trade}
+  broker-login: ${BSS_KITE_LOGIN:https://kite.zerodha.com/connect/login}
+  public-base: ${BSS_PUBLIC_BASE}
+  issuer-enabled: ${BSS_ISSUER_ENABLED:false}
+  request-timeout: ${BSS_REQUEST_TIMEOUT:4s}
+  intent-lifetime: ${BSS_INTENT_LIFETIME:5m}
+  operation-timeout: ${BSS_OPERATION_TIMEOUT:15s}
+  validation-interval: ${BSS_VALIDATION_INTERVAL:30s}
+  validation-retry: ${BSS_VALIDATION_RETRY:10s}
+  validation-max-age: ${BSS_VALIDATION_MAX_AGE:3m}
+  expiry-margin: ${BSS_EXPIRY_MARGIN:15s}
+  reconcile-interval: ${BSS_RECONCILE_INTERVAL:2s}
+  connection-ceiling: ${BSS_CONNECTION_CEILING:3}
+  consumers:
+    mbdc:
+      token: ${BSS_MBDC_TOKEN}
+      slots: ${BSS_MBDC_SLOTS:1}
+    sentinel:
+      token: ${BSS_SENTINEL_TOKEN}
+      slots: ${BSS_SENTINEL_SLOTS:1}
+    mbdc-history:
+      token: ${BSS_MBDC_HISTORY_TOKEN}
+      slots: 0
+logging:
+  level:
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.springframework.jdbc.core: INFO

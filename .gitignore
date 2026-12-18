@@ -1,0 +1,10 @@
+/target/
+/.idea/
+/.env
+/.env.*
+!/.env.example
+*.log
+*.p12
+*.pem
+__pycache__/
+/fixture-output/

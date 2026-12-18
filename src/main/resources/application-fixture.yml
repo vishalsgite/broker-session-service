@@ -1,0 +1,15 @@
+# Use exclusively on the disposable network in verification/compose.yml.
+server:
+  ssl:
+    enabled: false
+bss:
+  mock-mode: true
+  api-base: http://mock:8099
+  broker-login: http://mock:8099/connect/login
+  public-base: http://127.0.0.1:18443
+  request-timeout: 800ms
+  operation-timeout: 3s
+  validation-interval: 3s
+  validation-retry: 1s
+  validation-max-age: 15s
+  reconcile-interval: 500ms
