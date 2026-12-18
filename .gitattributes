@@ -2,3 +2,5 @@
 *.sh text eol=lf
 *.py text eol=lf
 *.yml text eol=lf
+verification/recovery-manifest.json text eol=lf
+verification/evidence/2026-12-18-recovery/** text eol=lf
