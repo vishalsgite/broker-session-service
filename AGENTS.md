@@ -2,6 +2,7 @@
 
 Start with [README](README.md), [session ownership](docs/ADR-001.md), [configuration](docs/CONFIGURATION.md), [operations](docs/OPERATIONS.md) and [verification](docs/VERIFICATION.md).
 
+- The verified session-owner scope is frozen for ordinary development. Use the published baseline and explicit owner authorization for new maintenance.
 - BSS owns one configured platform owner, broker provider, account and API application. The dedicated schema pins that binding and the application-wide socket allocations.
 - Manual owner login flows through Kite's documented redirect. Keep passwords, PINs, OTP/TOTP and CAPTCHA owner-entered. Keep consumer credentials scoped to market-data use. No order, account automation, product signup or analytics belongs here.
 - Use invented fixtures for tests. Run `mvn -B clean verify` and the packaged verification for lifecycle, authentication or contract changes. Keep live acceptance separate from fixture evidence.

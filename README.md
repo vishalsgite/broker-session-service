@@ -22,4 +22,10 @@ Prepare the dedicated database schema, TLS material and untracked settings using
 
 With the production example hostname, the manual login starts with `POST https://bss.example.internal:8443/owner/v1/kite/login` and returns an operator-only Kite login URL. Register `https://bss.example.internal:8443/callback/v1/kite` for the configured API key. Follow the [manual browser handoff](docs/OPERATIONS.md#manual-login) at the authorized deployment hostname.
 
-**LIVE BROKER ACCEPTANCE NOT RUN.** The checked-in fixture uses invented credentials and packets on a no-egress network.
+## Verified baseline
+
+The verified session-owner scope is frozen for ordinary development. Owner-authorized maintenance and the documented deployment gates govern further changes.
+
+The compatible application pins are BSS `262ff301cb42f79fbd3e12494f56ce6cd3cbd65c` and MBDC `c8bdbbdc230139776f937e9f690af272dd237f43`. Broker-free tests verified two independent consumers. BSS-01L verified the owner callback and one live S1 gateway on the 32-instrument NIFTY pin. S1 released its socket claim during the later graceful shutdown while BSS retained the active generation. The production gates for durability, quote latency and downstream authority remain open. [Live smoke evidence](https://github.com/vishal-gite/market-data-service/blob/cb2dff58837a7dd39e8ca853083e763ab9f3fbd5/docs/08-testing/BSS_LIVE_VERIFICATION.md) · [S1 integration and closure](https://github.com/vishal-gite/market-data-service/pull/1)
+
+The future NIFTY 50 Sentinel has a separate machine identity and owns its own cash-equity subscriptions and socket lifecycle. [Sentinel consumer handoff](docs/API.md#sentinel-consumer-handoff)
