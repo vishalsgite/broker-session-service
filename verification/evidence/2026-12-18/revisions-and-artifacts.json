@@ -1,0 +1,18 @@
+{
+  "artifactSha256": {
+    "bss-jar": "c3f2a1c87e152a186a0c22043bbe28d943fc4d4b58bf7fdc5bec57f358b8b12a",
+    "flink-job": "dc265737a39d933c67429a435f9100b71e619ea5f1fe92cdb44dba909eac9fa9",
+    "legacy-s1-jar": "8dfe1f25d8ea3a65203e656c44fdf2835741ab14c4350fec66ed7044f62b2910",
+    "s1-jar": "18a657690c47cb50bb9e594a6683228939b1f00403a79ba6f6d39a1a056a1e36"
+  },
+  "bssImplementationCommit": "d49d2cf1538723d193d426bcbb6173c0889b55ac",
+  "fixtureImageIds": {
+    "bss:fixture-1.0.0": "sha256:cbe1caedbec0deda84054ec9890d82390ab31d894a7e6f9134b5ac8d0fe4bc9f",
+    "mbdc:bss01-fixture": "sha256:c6d1c5af4325110d823cb52ab9ea38dedbe12dfa65d1f9864185600565dc92ae",
+    "mbdc:bss01-legacy": "sha256:40a15681d17a0d831fbe0d8e381f2a767fe52e5654c974c136666a25825d7d45"
+  },
+  "fixtureNetworkInternal": true,
+  "s1Baseline": "136c1f8137abed3a53a4a896a983cac57a8e9db9",
+  "s1Commit": "b2afde863e05caab446f0c374be8095b63800922",
+  "s2ReadOnlyBaseline": "35d097dd9b412c791f2fcdb88acaa2399008f316"
+}

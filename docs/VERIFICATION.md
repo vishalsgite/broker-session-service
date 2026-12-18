@@ -25,6 +25,31 @@ docker compose --env-file verification/fixture.env -f verification/compose.yml -
 
 The mock provides a volume of invented instrument definitions sufficient for MBDC's existing cold-start validator, including its NIFTY and BANKNIFTY benchmark definitions. The live smoke emits a bounded binary LTP packet for a fixture equity and compares the canonical mapping, price and instrument across the normalized event and SQL record. The historical check invokes MBDC's normal backfill endpoint and observes the broker generation on the corresponding mock candle request.
 
+## Acceptance ledger
+
+All results below use controlled mock or broker-free tests. [Packaged evidence and checksums](../verification/evidence/2026-12-18/)
+
+| Check | Disposition |
+| --- | --- |
+| BSS-01 | Pass. One durable generation from one exchange. Two concurrent duplicates observed exchange in progress and a completed replay returned the committed outcome. |
+| BSS-02 | Pass. Packaged S1 and an independent Sentinel process used the same binding and generation on distinct sockets. |
+| BSS-03 | Pass. Independent subscriptions, unsubscriptions and a consumer stop left the other socket and central session intact. |
+| BSS-04 | Pass. BSS, S1 and Sentinel restarted and resumed the committed generation without another exchange. |
+| BSS-05 | Pass. Packaged startup reconciliation plus S1 tests for missed and out-of-order generations. |
+| BSS-06 | Pass. Timeout, connection loss, 429, 5xx and untyped 403 produced degradation. Typed rejection and hard expiry stopped credential use. |
+| BSS-07 | Pass. Competing intents and callbacks were serialized. A lost response and injected PostgreSQL failure advanced no generation and withheld the prior credential. |
+| BSS-08 | Pass. Wrong account and application evidence, incompatible service identity, missing authorization and replay were rejected. |
+| BSS-09 | Pass. A late profile result could not invalidate the replacement generation. Local withdrawal, unknown logout and confirmed broker logout drained both consumers with distinct outcomes. |
+| BSS-10 | Pass. Bounded cache during BSS outage, closure at the local deadline, recovery on reconciliation and refusal after hard expiry or known rejection. |
+| BSS-11 | Pass. The competing process was denied. The mock observed a peak of two sockets under the ceiling of three. Crash residue blocked replacement until the exact old claim was fenced. |
+| BSS-12 | Pass. S1 normal historical backfill used the authorized BSS generation. S1's gateway, restricted replay, manifest and provider regressions were exercised in its suite. |
+| BSS-13 | Pass. A fixture LTP packet produced matching normalized Kafka and TimescaleDB records with the expected price and canonical instrument ID. |
+| BSS-14 | Pass. The packaged legacy route was reachable only during its issuer window. Its process was fenced before BSS issuance. Rollback fenced BSS before restoring the legacy process and retained the BSS generation. |
+| BSS-15 | Pass. Source, packaged classes and runtime mappings and beans showed the removed S1 owner paths. The legacy auth migration and table were retained. |
+| BSS-16 | Pass. Eight route probes, no-store response checks, ciphertext inspection and corruption rejection passed. Echoed fixture credentials were absent from application logs and prohibited broker calls were zero. |
+| BSS-17 | Pass. BSS and S1 packaged builds and regression gates completed. The evidence records exact executed and conditional populations. |
+| BSS-18 | Pass. Source inventory, runbooks, configuration, artifact identities and checksummed evidence accompany the two Git publications. |
+
 ## Gates
 
 ```powershell

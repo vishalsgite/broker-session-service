@@ -1,0 +1,37 @@
+{"bssIssuanceInitiallyFenced": true, "check": "BSS-14 cutover", "legacyExchangeDelta": 0, "legacyLoginRouteReachable": true, "oldProcessStopped": true, "oldRouteUnreachable": true, "upgradedOldRouteStatus": 403, "utc": "2026-12-18T01:55:10.847952+00:00"}
+{"check": "Fixture recovery after mock restart", "generation": 1, "mockRequests": 0, "outcome": "EXCHANGE_UNKNOWN", "utc": "2026-12-18T01:58:07.962633+00:00"}
+{"callbacks": 4, "check": "BSS-01", "duplicateOutcomes": ["EXCHANGING", "EXCHANGING", "COMMITTED"], "exchangeDelta": 1, "generation": 2, "postCommitDuplicate": "COMMITTED", "utc": "2026-12-18T01:58:32.280300+00:00"}
+{"check": "BSS-07 concurrency", "exchangeDelta": 1, "secondIntent": 409, "utc": "2026-12-18T01:58:32.282875+00:00"}
+{"check": "BSS-02", "generation": 2, "sameCredential": true, "sockets": [{"brokerGeneration": 1, "id": "a3e3cf54-0adb-44cc-b302-a0b1ddcd6d77", "subscriptions": [220161]}, {"brokerGeneration": 1, "id": "2bf32997-1717-4359-9d7f-51572ba360ef", "subscriptions": [256265, 260105]}], "utc": "2026-12-18T01:58:49.666243+00:00"}
+{"check": "BSS-13", "kafkaCanonicalId": "af53e83d-4828-3838-8abb-a31f1311af36", "kafkaToken": 421633, "sql": "421633|123.450000|af53e83d-4828-3838-8abb-a31f1311af36", "syntheticFrames": 1, "utc": "2026-12-18T02:03:24.803772+00:00"}
+{"check": "BSS-12 packaged history", "jobId": "d0288be2-7e24-40bf-b525-a88bfc54b1f8", "request": {"brokerGeneration": 1, "event": "historical", "instrument": 421633, "interval": "minute"}, "utc": "2026-12-18T02:03:25.058076+00:00"}
+{"check": "BSS-03", "generation": 2, "sessionExchangeAndRevocationUnchanged": true, "unrelatedSocketKept": true, "unsubscribeCounts": 4, "utc": "2026-12-18T02:03:26.130888+00:00"}
+{"check": "Fixture restart recovery", "fixtureCalendarCorrected": true, "generation": 2, "issuerRestartObserved": true, "liveAllocationCompareAndReleased": true, "utc": "2026-12-18T02:07:09.589334+00:00"}
+{"check": "BSS-04", "exchangeDelta": 0, "generation": 2, "restarted": ["sentinel", "bss", "mbdc"], "utc": "2026-12-18T04:00:51.527043+00:00"}
+{"check": "BSS-05 startup", "discovery": "poll", "generation": 2, "resumedAfterRestart": true, "utc": "2026-12-18T04:00:51.529205+00:00"}
+{"activeAfterReconnect": 2, "check": "BSS-11", "competingClaim": 409, "crashAllocationHeldUntilExplicitFence": true, "highWater": 2, "utc": "2026-12-18T04:00:56.181927+00:00"}
+{"bothConsumersStillAuthorized": true, "check": "BSS-10 bounded outage", "generation": 2, "utc": "2026-12-18T04:00:57.823503+00:00"}
+{"check": "BSS-10 outage deadline", "expiredLocalAuthorizationClosedBoth": true, "generation": 2, "utc": "2026-12-18T04:01:03.591966+00:00"}
+{"check": "BSS-06 degrade", "generation": 2, "scenario": "timeout", "state": "DEGRADED", "usable": true, "utc": "2026-12-18T04:01:07.343264+00:00"}
+{"check": "BSS-06 degrade", "generation": 2, "scenario": "network", "state": "DEGRADED", "usable": true, "utc": "2026-12-18T04:01:11.397278+00:00"}
+{"check": "BSS-06 degrade", "generation": 2, "scenario": "rate", "state": "DEGRADED", "usable": true, "utc": "2026-12-18T04:01:15.417413+00:00"}
+{"check": "BSS-06 degrade", "generation": 2, "scenario": "server", "state": "DEGRADED", "usable": true, "utc": "2026-12-18T04:01:19.513675+00:00"}
+{"check": "BSS-06 degrade", "generation": 2, "scenario": "plain-403", "state": "DEGRADED", "usable": true, "utc": "2026-12-18T04:01:23.495787+00:00"}
+{"check": "BSS-09 rotation", "current": 3, "previous": 2, "staleProfileRejectedNewGeneration": false, "utc": "2026-12-18T04:01:28.564641+00:00"}
+{"check": "BSS-06 confirmed rejection", "generation": 3, "sockets": 0, "status": "INVALID", "utc": "2026-12-18T04:01:31.275969+00:00"}
+{"check": "BSS-06 and BSS-10 hard expiry", "credentialsDenied": true, "generation": 4, "sockets": 0, "utc": "2026-12-18T04:01:33.051952+00:00"}
+{"check": "BSS-07 lost exchange response", "exchangeDelta": 1, "outcome": "EXCHANGE_UNKNOWN", "priorCredentialDenied": true, "unchangedGeneration": 5, "utc": "2026-12-18T04:01:34.219296+00:00"}
+{"activeRows": 0, "check": "BSS-07 persistence failure", "generation": 5, "outcome": "EXCHANGE_UNKNOWN", "utc": "2026-12-18T04:01:35.854851+00:00"}
+{"check": "BSS-08 identity", "generation": 5, "outcome": "IDENTITY_MISMATCH", "scenario": "wrong-account", "utc": "2026-12-18T04:01:35.964506+00:00"}
+{"check": "BSS-08 identity", "generation": 5, "outcome": "IDENTITY_MISMATCH", "scenario": "wrong-app", "utc": "2026-12-18T04:01:36.044436+00:00"}
+{"check": "BSS-08 replay", "exchangeDelta": 0, "nextGeneration": 7, "rejected": true, "utc": "2026-12-18T04:01:36.290001+00:00"}
+{"brokerDeleteDelta": 0, "check": "BSS-09 local withdrawal", "generation": 7, "utc": "2026-12-18T04:01:37.335396+00:00"}
+{"check": "BSS-09 uncertain broker logout", "generation": 8, "outcome": "REVOKE_UNKNOWN", "utc": "2026-12-18T04:01:38.447067+00:00"}
+{"brokerDeleteDelta": 1, "check": "BSS-09 confirmed broker logout", "generation": 9, "sockets": 0, "utc": "2026-12-18T04:01:39.507618+00:00"}
+{"check": "BSS-08 unauthorized", "forbiddenCredentials": true, "routeChecks": 8, "utc": "2026-12-18T04:03:09.151212+00:00"}
+{"bannedOwnerClassesAbsent": ["KiteAuthService", "KiteConnectAuthProvider", "AuthSessionScheduler", "JdbcAccessTokenRepository", "AesTokenEncryptionService", "AesEncryptionConfig", "KiteAuthController", "AuthCallbackValidator"], "check": "BSS-15 runtime audit", "remoteClientPresent": true, "retiredRoutesAbsent": true, "utc": "2026-12-18T04:03:11.217273+00:00"}
+{"check": "BSS-16", "checkedRoutes": 8, "corruptCiphertext": "CORRUPT", "credentialEchoFrames": 4, "encryptedAtRest": true, "exposedFixtureCredentialCount": 0, "prohibitedBrokerRequests": 0, "utc": "2026-12-18T04:03:11.542810+00:00"}
+{"bssFencedBeforeLegacyStart": true, "bssPersistedGeneration": 10, "check": "BSS-14 rollback", "legacyExchangeDelta": 0, "legacyLoginRouteReachable": true, "legacyRefenced": true, "restoredSnapshot": false, "utc": "2026-12-18T04:03:42.005302+00:00"}
+{"binaryFramesAdded": 1, "check": "BSS-13 final artifacts", "generation": 11, "normalizedKafkaAndTimescale": true, "sql": "421633|123.450000|af53e83d-4828-3838-8abb-a31f1311af36", "utc": "2026-12-18T04:05:21.497959+00:00"}
+{"check": "BSS-12 final artifacts", "generation": 11, "jobId": "25210b79-9cdc-46fc-a7a2-4c61b0ab975e", "jobState": "COMPLETED", "persistedCandles": 1, "request": {"brokerGeneration": 14, "event": "historical", "instrument": 421633, "interval": "minute"}, "utc": "2026-12-18T04:06:49.322545+00:00"}
+{"bssIssuerFenced": true, "check": "Fixture stopped", "legacyFenced": true, "project": "bss01-fixture", "retainedPersistence": true, "utc": "2026-12-18T04:07:30.769691+00:00"}

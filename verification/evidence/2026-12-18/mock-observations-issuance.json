@@ -1,0 +1,42 @@
+{
+  "counts": {
+    "manual_login_simulated": 2,
+    "exchange": 1,
+    "socket_open": 1,
+    "subscribe": 1
+  },
+  "maxOpenSockets": 1,
+  "events": [
+    {
+      "event": "manual_login_simulated"
+    },
+    {
+      "event": "manual_login_simulated"
+    },
+    {
+      "event": "exchange",
+      "scenario": "slow"
+    },
+    {
+      "event": "socket_open",
+      "socket": "a3e3cf54-0adb-44cc-b302-a0b1ddcd6d77",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "subscribe",
+      "socket": "a3e3cf54-0adb-44cc-b302-a0b1ddcd6d77",
+      "instruments": [
+        220161
+      ]
+    }
+  ],
+  "sockets": [
+    {
+      "id": "a3e3cf54-0adb-44cc-b302-a0b1ddcd6d77",
+      "brokerGeneration": 1,
+      "subscriptions": [
+        220161
+      ]
+    }
+  ]
+}

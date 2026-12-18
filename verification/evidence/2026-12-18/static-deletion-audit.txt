@@ -1,0 +1,61 @@
+Baseline 136c1f8137abed3a53a4a896a983cac57a8e9db9
+Deleted tracked source and tests
+src/main/java/com/marketdata/auth/controller/KiteAuthController.java
+src/main/java/com/marketdata/auth/controller/KiteAuthExceptionHandler.java
+src/main/java/com/marketdata/auth/controller/dto/AuthFailureResponse.java
+src/main/java/com/marketdata/auth/controller/dto/AuthStatusResponse.java
+src/main/java/com/marketdata/auth/controller/dto/LoginUrlResponse.java
+src/main/java/com/marketdata/auth/controller/exception/AuthException.java
+src/main/java/com/marketdata/auth/controller/exception/InvalidChecksumException.java
+src/main/java/com/marketdata/auth/controller/exception/KiteTokenExchangeException.java
+src/main/java/com/marketdata/auth/controller/exception/TokenExpiredException.java
+src/main/java/com/marketdata/auth/event/KiteSessionAuthenticatedEvent.java
+src/main/java/com/marketdata/auth/model/AuthSession.java
+src/main/java/com/marketdata/auth/model/AuthStatus.java
+src/main/java/com/marketdata/auth/provider/KiteAuthProvider.java
+src/main/java/com/marketdata/auth/provider/KiteConnectAuthProvider.java
+src/main/java/com/marketdata/auth/repository/AccessTokenRepository.java
+src/main/java/com/marketdata/auth/repository/JdbcAccessTokenRepository.java
+src/main/java/com/marketdata/auth/scheduler/AuthSessionScheduler.java
+src/main/java/com/marketdata/auth/service/AesTokenEncryptionService.java
+src/main/java/com/marketdata/auth/service/AuthSessionDetails.java
+src/main/java/com/marketdata/auth/service/KiteAuthService.java
+src/main/java/com/marketdata/auth/service/KiteAuthServiceImpl.java
+src/main/java/com/marketdata/auth/service/TokenEncryptionService.java
+src/main/java/com/marketdata/auth/validator/AuthCallbackValidator.java
+src/main/java/com/marketdata/config/security/AesEncryptionConfig.java
+src/test/java/com/marketdata/auth/controller/KiteAuthControllerTest.java
+src/test/java/com/marketdata/auth/controller/exception/KiteTokenExchangeExceptionTest.java
+Active source scan for issuance, owner routes, encryption, local database ownership and legacy settings
+Active source scan found zero matches.
+Remaining provider credential classes
+src/main/java/com/marketdata/auth\service\TotpGenerator.java
+src/main/java/com/marketdata/auth\service\DhanAuthServiceImpl.java
+src/main/java/com/marketdata/auth\service\DhanAuthService.java
+src/main/java/com/marketdata/auth\service\AngelOneSession.java
+src/main/java/com/marketdata/auth\service\AngelOneHttpTransport.java
+src/main/java/com/marketdata/auth\service\AngelOneAuthServiceImpl.java
+src/main/java/com/marketdata/auth\service\AngelOneAuthService.java
+S1 Flyway migrations byte-for-byte unchanged from the baseline.
+Packaged S1 session classes and SDK archive
+BOOT-INF/classes/com/marketdata/connectivity/session/
+BOOT-INF/classes/com/marketdata/connectivity/session/BrokerSessionClient$Credentials.class
+BOOT-INF/classes/com/marketdata/connectivity/session/BrokerSessionClient$Status.class
+BOOT-INF/classes/com/marketdata/connectivity/session/BrokerSessionClient.class
+BOOT-INF/classes/com/marketdata/connectivity/session/BrokerSessionProperties.class
+BOOT-INF/classes/com/marketdata/connectivity/session/BrokerSessionStatusController.class
+BOOT-INF/classes/com/marketdata/connectivity/session/HttpBrokerSessionClient$Cache.class
+BOOT-INF/classes/com/marketdata/connectivity/session/HttpBrokerSessionClient$ConsumerView.class
+BOOT-INF/classes/com/marketdata/connectivity/session/HttpBrokerSessionClient$Hint.class
+BOOT-INF/classes/com/marketdata/connectivity/session/HttpBrokerSessionClient$Received.class
+BOOT-INF/classes/com/marketdata/connectivity/session/HttpBrokerSessionClient$Rejection.class
+BOOT-INF/classes/com/marketdata/connectivity/session/HttpBrokerSessionClient$Scope.class
+BOOT-INF/classes/com/marketdata/connectivity/session/HttpBrokerSessionClient$SlotGrant.class
+BOOT-INF/classes/com/marketdata/connectivity/session/HttpBrokerSessionClient$SocketCommand.class
+BOOT-INF/classes/com/marketdata/connectivity/session/HttpBrokerSessionClient$Unavailable.class
+BOOT-INF/classes/com/marketdata/connectivity/session/HttpBrokerSessionClient$Version.class
+BOOT-INF/classes/com/marketdata/connectivity/session/HttpBrokerSessionClient.class
+BOOT-INF/lib/kiteconnect-3.1.14.jar
+Final S1 commit b2afde863e05caab446f0c374be8095b63800922
+Final JAR has zero S1-owned migrated issuer, controller, repository, scheduler or encryption classes.
+S1 JAR SHA-256 18a657690c47cb50bb9e594a6683228939b1f00403a79ba6f6d39a1a056a1e36
