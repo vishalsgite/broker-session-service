@@ -1,0 +1,6 @@
+S1 c8bdbbdc230139776f937e9f690af272dd237f43, packaged SHA-256 9254831f0f200b892cedf138fc90f1205530621682acde6554429903a95b20a8
+S1 main Java/resources: zero matches for retired Kite issuer, callback, secret configuration or local token store symbols.
+Executable S1 JAR: HttpBrokerSessionClient class present. Former S1-owned Kite issuer, scheduler and token repository classes absent.
+Runtime mapping contains /api/v1/broker-session/kite/status. Retired auth route family and owner beans absent.
+S1 migration and Flink source diff to extraction baseline empty. V4 and the retained auth_session_tokens table remain.
+Disposable runtime included restricted NIFTY 50, INDIA VIX and one pinned fixture future. Unpinned BANKNIFTY dispatches zero.

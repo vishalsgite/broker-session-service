@@ -1,0 +1,27 @@
+{
+  "bssFixtureJarSha256": "c3f2a1c87e152a186a0c22043bbe28d943fc4d4b58bf7fdc5bec57f358b8b12a",
+  "bssProductionCodeCommit": "d49d2cf1538723d193d426bcbb6173c0889b55ac",
+  "bssRebuiltJarSha256": "80a86729d604befc1df9d188b9b8dd052302130d2bfa83290625b2822dd5aeb5",
+  "bssReviewedCommit": "70ead3df63815988b2f3527d5d2d55c24f78af37",
+  "containerImages": {
+    "bss01r-fixture-bss-1": "sha256:cbe1caedbec0deda84054ec9890d82390ab31d894a7e6f9134b5ac8d0fe4bc9f",
+    "bss01r-fixture-mbdc-1": "sha256:7c040371c9c7be68c242653dd0d70388f755621abf507547a66655881e2eba8d",
+    "bss01r-fixture-mock-1": "sha256:848ba4413eb897e225159b8fc1b02094576cbae4aa73fc13142608ae2c8c0e32",
+    "bss01r-fixture-sentinel-1": "sha256:848ba4413eb897e225159b8fc1b02094576cbae4aa73fc13142608ae2c8c0e32"
+  },
+  "fixtureProject": "bss01r-fixture",
+  "fixtureSourceSha256": {
+    "compose-recovery.yml": "8978dd23dc6ac9a9baa320d3b26ddb9718b2623c16635d0c3ca40ab47508392c",
+    "fixture_driver.py": "3ed9ea2d650c4b584587bd171bce4777bdd9bda422559e9e907a7182ccaa6f54",
+    "mock_broker.py": "539912cae3bfdca7dfbf1ff65c13873bb97e13de956a907fb2379691ffc1bbf7",
+    "recovery-manifest.json": "bd807b494c3a8ae3d1b1f212f01dc161ab7ef3e24c8eac91d2a17542e67511e6",
+    "run_recovery.py": "0ecfb210fee9afc82ff7419a06d7b8082fc0e3c7b6573b63d5ce92acb706ad09",
+    "sentinel_consumer.py": "98310a637a5766688af5007a98c4653dc8d3b238016f31a22cc8fb8db3a2e3a7",
+    "test_sentinel_upgrade.py": "58c5c6ca293644eda91ce34408ad03b532b7412781211b14e04cb6986fc9f5cf"
+  },
+  "internalBrokerNetwork": true,
+  "manifestSha256": "bd807b494c3a8ae3d1b1f212f01dc161ab7ef3e24c8eac91d2a17542e67511e6",
+  "s1Baseline": "b2afde863e05caab446f0c374be8095b63800922",
+  "s1Commit": "c8bdbbdc230139776f937e9f690af272dd237f43",
+  "s1JarSha256": "9254831f0f200b892cedf138fc90f1205530621682acde6554429903a95b20a8"
+}

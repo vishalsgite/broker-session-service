@@ -1,0 +1,306 @@
+{
+  "counts": {
+    "instruments": 1,
+    "manual_login_simulated": 1,
+    "exchange": 1,
+    "socket_open": 3,
+    "socket_close": 1,
+    "subscribe": 2,
+    "mode": 1,
+    "profile": 43
+  },
+  "maxOpenSockets": 2,
+  "events": [
+    {
+      "event": "instruments"
+    },
+    {
+      "event": "manual_login_simulated"
+    },
+    {
+      "event": "exchange",
+      "scenario": "ok"
+    },
+    {
+      "event": "socket_open",
+      "socket": "b296981f-7814-4d8d-810e-0a6f60ad974f",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "socket_close",
+      "socket": "b296981f-7814-4d8d-810e-0a6f60ad974f",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "socket_open",
+      "socket": "bac7a495-249b-4f8a-a6eb-b28eec3d90e7",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "subscribe",
+      "socket": "bac7a495-249b-4f8a-a6eb-b28eec3d90e7",
+      "instruments": [
+        256265,
+        264969,
+        910082
+      ]
+    },
+    {
+      "event": "mode",
+      "socket": "bac7a495-249b-4f8a-a6eb-b28eec3d90e7",
+      "instruments": [
+        "full",
+        [
+          256265,
+          264969,
+          910082
+        ]
+      ]
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "socket_open",
+      "socket": "7350f690-5ba6-4e55-b5de-59157a2280a8",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "subscribe",
+      "socket": "7350f690-5ba6-4e55-b5de-59157a2280a8",
+      "instruments": [
+        220161
+      ]
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    }
+  ],
+  "sockets": [
+    {
+      "id": "bac7a495-249b-4f8a-a6eb-b28eec3d90e7",
+      "brokerGeneration": 1,
+      "subscriptions": [
+        256265,
+        264969,
+        910082
+      ]
+    },
+    {
+      "id": "7350f690-5ba6-4e55-b5de-59157a2280a8",
+      "brokerGeneration": 1,
+      "subscriptions": [
+        220161
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# Override only in a new disposable project.
+services:
+  mock:
+    environment:
+      BSS_RECOVERY_FIXTURE: "1"
+  bss:
+    environment:
+      BSS_MBDC_SLOTS: 2
+  mbdc:
+    image: mbdc:bss01r-fixture
+    environment:
+      SPRING_PROFILES_ACTIVE: nifty-first
+      MBDC_LIVE_SCOPE_MANIFEST: /fixture/recovery-manifest.json
+      BSS_SOCKET_CLOSE_TIMEOUT: PT2S
+      KITE_WS_CONNECT_TIMEOUT: PT20S
+      MARKETDATA_HEALTH_STALE_TICK_THRESHOLD: PT4S
+    volumes:
+      - ./recovery-manifest.json:/fixture/recovery-manifest.json:ro

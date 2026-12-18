@@ -53,6 +53,8 @@ Choose `LOCAL` at `POST /owner/v1/kite/revoke` with the currently observed gener
 
 List claims with `GET /owner/v1/kite/socket-owners`. Clean shutdown releases a claim after confirmed transport closure. If an old process crashed, timed out during closure or lost BSS during shutdown, fence it externally and establish that its sockets have closed. Compare its recorded process UUID and use `POST /owner/v1/kite/socket-owner/fence` with `consumerId` and `instanceId`. Start the replacement with the same allocated service identity. Clear the separate MBDC database gateway claim only through its existing fenced runbook. An elapsed claim time alone cannot authorize another process.
 
+Before opening an upgrade, MBDC charges it against its BSS allocation. An abnormal socket error, ambiguous upgrade or close timeout can keep the charge after the socket stops carrying data. MBDC may reconnect when a separately allocated slot is available. If every slot is charged, it waits for a peer close or externally fenced recovery. A delayed peer close returns the slot. An ordinary socket recovery keeps the current session generation.
+
 ## Migration
 
 1. Build and verify the BSS and upgraded MBDC images. Stage BSS with `BSS_ISSUER_ENABLED=false`. Keep the incumbent database, Kafka, Redis and archive storage attached to their existing owners.

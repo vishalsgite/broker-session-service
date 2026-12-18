@@ -1,0 +1,88 @@
+{
+  "liveScope": {
+    "context": {
+      "INDIA VIX": "2131f3f9-394f-3778-a539-30773cc8c798"
+    },
+    "deploymentPolicy": "SINGLE_UNDERLYING",
+    "futures": true,
+    "underlyings": {
+      "NIFTY 50": "fbd44035-8afe-3dd0-aa9d-aef2381b76ed"
+    }
+  },
+  "references": {
+    "entries": [
+      {
+        "binding": {
+          "canonicalId": "fbd44035-8afe-3dd0-aa9d-aef2381b76ed",
+          "exchange": "NSE",
+          "expiry": null,
+          "product": "SPOT",
+          "provider": "KITE",
+          "providerToken": 256265,
+          "segment": "INDICES",
+          "side": null,
+          "strike": null,
+          "symbol": "NIFTY 50",
+          "underlyingId": "fbd44035-8afe-3dd0-aa9d-aef2381b76ed"
+        },
+        "effectiveFrom": "2024-01-01T00:00:00Z",
+        "expiresAt": null,
+        "knownAt": "2024-01-01T00:00:00Z"
+      },
+      {
+        "binding": {
+          "canonicalId": "2131f3f9-394f-3778-a539-30773cc8c798",
+          "exchange": "NSE",
+          "expiry": null,
+          "product": "SPOT",
+          "provider": "KITE",
+          "providerToken": 264969,
+          "segment": "INDICES",
+          "side": null,
+          "strike": null,
+          "symbol": "INDIA VIX",
+          "underlyingId": "2131f3f9-394f-3778-a539-30773cc8c798"
+        },
+        "effectiveFrom": "2024-01-01T00:00:00Z",
+        "expiresAt": null,
+        "knownAt": "2024-01-01T00:00:00Z"
+      },
+      {
+        "binding": {
+          "canonicalId": "1841926d-8e9e-38ad-a6c9-3057f08ae045",
+          "exchange": "NFO",
+          "expiry": "2030-12-26",
+          "product": "OPTION",
+          "provider": "KITE",
+          "providerToken": 910002,
+          "segment": "NFO-OPT",
+          "side": "CE",
+          "strike": 125,
+          "symbol": "NIFTY30DEC125CE",
+          "underlyingId": "fbd44035-8afe-3dd0-aa9d-aef2381b76ed"
+        },
+        "effectiveFrom": "2024-01-01T00:00:00Z",
+        "expiresAt": "2030-12-26T10:00:00Z",
+        "knownAt": "2024-01-01T00:00:00Z"
+      },
+      {
+        "binding": {
+          "canonicalId": "9e7f5743-cbdc-3d21-8813-f7766b039715",
+          "exchange": "NFO",
+          "expiry": "2030-12-26",
+          "product": "FUTURE",
+          "provider": "KITE",
+          "providerToken": 910082,
+          "segment": "NFO-FUT",
+          "side": null,
+          "strike": null,
+          "symbol": "NIFTY30DECFUT",
+          "underlyingId": "fbd44035-8afe-3dd0-aa9d-aef2381b76ed"
+        },
+        "effectiveFrom": "2024-01-01T00:00:00Z",
+        "expiresAt": "2030-12-26T10:00:00Z",
+        "knownAt": "2024-01-01T00:00:00Z"
+      }
+    ]
+  }
+}

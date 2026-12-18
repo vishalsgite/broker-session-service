@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import http.server
 import json
+import os
 import re
 import select
 import socket
@@ -28,6 +29,9 @@ connections = {}
 events = []
 faults = {}
 high_water = 0
+recovery = os.environ.get("BSS_RECOVERY_FIXTURE") == "1"
+gates = {}
+next_upgrade = None
 
 
 def event(kind, **details):
@@ -43,6 +47,9 @@ class Peer:
         self.generation = broker_generation
         self.tokens = set()
         self.send_lock = threading.Lock()
+        self.silent = False
+        self.reset = False
+        self.close_gate = None
 
     def send(self, opcode, payload=b""):
         with self.send_lock:
@@ -148,6 +155,10 @@ class Broker(http.server.BaseHTTPRequestHandler):
                        "260105,1016,NIFTY BANK,Fixture Bank Nifty,0,,0,0.05,1,EQ,INDICES,NSE\n"
                        + "".join(f"{(60000 + i) * 256 + 1},{60000 + i},FIX{i},Fixture {i},0,,0,0.05,1,EQ,NSE,NSE\n"
                                  for i in range(29_997))).encode()
+                if recovery:
+                    csv += ("264969,1035,INDIA VIX,Fixture Vix,0,,0,0.05,1,EQ,INDICES,NSE\n"
+                            "910002,3554,NIFTY30DEC125CE,NIFTY,0,2030-12-26,125,0.05,65,CE,NFO-OPT,NFO\n"
+                            "910082,3555,NIFTY30DECFUT,NIFTY,0,2030-12-26,,0.05,65,FUT,NFO-FUT,NFO\n").encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/csv")
                 self.send_header("Content-Length", str(len(csv)))
@@ -239,7 +250,7 @@ class Broker(http.server.BaseHTTPRequestHandler):
         self.ok({"candles": [[stamp, 123.40, 123.60, 123.30, 123.50, 420]]})
 
     def websocket(self, query):
-        global high_water
+        global high_water, next_upgrade
         seq = self.active_sequence(query.get("access_token", [""])[0])
         if query.get("api_key") != [API_KEY] or seq is None or self.headers.get("Upgrade", "").lower() != "websocket":
             self.reply(403, kind="TokenException")
@@ -252,7 +263,13 @@ class Broker(http.server.BaseHTTPRequestHandler):
             peer = Peer(str(uuid.uuid4()), self.connection, seq)
             connections[peer.id] = peer
             high_water = max(high_water, len(connections))
-            event("socket_open", socket=peer.id, brokerGeneration=seq)
+            gate, next_upgrade = next_upgrade, None
+        if gate is not None and not self.gate_wait(gate, "upgrade_wait", peer):
+            with lock:
+                connections.pop(peer.id, None)
+            self.reply(503)
+            return
+        event("socket_open", socket=peer.id, brokerGeneration=seq)
         key = self.headers["Sec-WebSocket-Key"] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
         accept = base64.b64encode(hashlib.sha1(key.encode()).digest()).decode()
         self.send_response(101)
@@ -265,18 +282,27 @@ class Broker(http.server.BaseHTTPRequestHandler):
         self.close_connection = True
         try:
             while True:
+                if peer.reset:
+                    event("socket_reset", socket=peer.id, brokerGeneration=seq)
+                    self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+                    self.rfile.close()
+                    self.connection.close()
+                    break
                 ready, _, _ = select.select([self.connection], [], [], 0.5)
                 if not ready:
-                    peer.send(2, b"\x00")
+                    if not peer.silent:
+                        peer.send(2, b"\x00")
                     continue
                 opcode, payload = read_frame(self.rfile.read)
                 if opcode == 8:
                     if self.fault("close") == "no-ack":
                         time.sleep(5)
-                    else:
+                    elif peer.close_gate is None or self.gate_wait(peer.close_gate, "close_wait", peer):
                         with lock:
                             connections.pop(peer.id, None)
                         peer.send(8, payload)
+                        if recovery:
+                            event("close_ack", socket=peer.id, brokerGeneration=seq)
                     break
                 if opcode == 9:
                     peer.send(10, payload)
@@ -302,7 +328,37 @@ class Broker(http.server.BaseHTTPRequestHandler):
                 return
             event(action, socket=peer.id, instruments=values)
 
+    def gate_wait(self, gate, kind, peer):
+        event(kind, gate=gate, socket=peer.id, brokerGeneration=peer.generation)
+        if gates[gate].wait(45):
+            return True
+        event("gate_expired", gate=gate, socket=peer.id)
+        return False
+
+    def recovery_control(self, data):
+        global next_upgrade
+        if not recovery:
+            return
+        with lock:
+            if "holdUpgrade" in data:
+                gate = data["holdUpgrade"]
+                gates[gate] = threading.Event()
+                next_upgrade = gate
+            if "peer" in data:
+                command = data["peer"]
+                peer = connections[command["id"]]
+                if command.get("silence"):
+                    peer.silent = True
+                if "closeGate" in command:
+                    peer.close_gate = command["closeGate"]
+                    gates[peer.close_gate] = threading.Event()
+                if command.get("reset"):
+                    peer.reset = True
+            if "releaseGate" in data:
+                gates[data["releaseGate"]].set()
+
     def control(self, data):
+        self.recovery_control(data)
         with lock:
             faults.update(data.get("faults", {}))
             peers = tuple(connections.values())
@@ -325,6 +381,18 @@ class Broker(http.server.BaseHTTPRequestHandler):
                         event("binary_fixture", socket=peer.id, instrument=token)
                     except OSError:
                         pass
+        if recovery:
+            for quote in data.get("quotes", []):
+                token, price, label = quote["instrument"], quote["price"], quote["label"]
+                event("quote_offered", quote=label, instrument=token, price=price)
+                packet = struct.pack("!HHII", 1, 8, token, price)
+                for peer in peers:
+                    if token in peer.tokens:
+                        try:
+                            peer.send(2, packet)
+                            event("quote_written", quote=label, socket=peer.id, instrument=token)
+                        except OSError:
+                            event("quote_transport_gap", quote=label, socket=peer.id)
         self.reply(200, {"ok": True})
 
     def drop(self):

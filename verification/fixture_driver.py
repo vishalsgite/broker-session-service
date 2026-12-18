@@ -29,8 +29,10 @@ def compose(*args, issuer=None, stdin=None, timeout=120):
     env = dict(os.environ)
     if issuer is not None:
         env["BSS_FIXTURE_ISSUER"] = "true" if issuer else "false"
-    result = subprocess.run(["docker", "compose", "--env-file", "verification/fixture.env", "-f",
-                             "verification/compose.yml", "--profile", "legacy", *args],
+    command = ["docker", "compose", "--env-file", "verification/fixture.env", "-f", "verification/compose.yml"]
+    if env.get("BSS_RECOVERY_FIXTURE") == "1":
+        command += ["--project-name", "bss01r-fixture", "-f", "verification/compose-recovery.yml"]
+    result = subprocess.run([*command, "--profile", "legacy", *args],
                             cwd=ROOT, env=env, input=stdin, text=True, capture_output=True, timeout=timeout)
     if result.returncode:
         raise AssertionError(f"Compose command failed: {' '.join(args[:3])}")

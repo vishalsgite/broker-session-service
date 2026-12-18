@@ -1,0 +1,835 @@
+{
+  "counts": {
+    "instruments": 1,
+    "manual_login_simulated": 3,
+    "exchange": 3,
+    "socket_open": 10,
+    "socket_close": 9,
+    "subscribe": 9,
+    "mode": 6,
+    "profile": 62,
+    "quote_offered": 14,
+    "quote_written": 13,
+    "socket_reset": 1,
+    "upgrade_wait": 2,
+    "close_wait": 2,
+    "close_ack": 7,
+    "historical": 1
+  },
+  "maxOpenSockets": 2,
+  "events": [
+    {
+      "event": "instruments"
+    },
+    {
+      "event": "manual_login_simulated"
+    },
+    {
+      "event": "exchange",
+      "scenario": "ok"
+    },
+    {
+      "event": "socket_open",
+      "socket": "b296981f-7814-4d8d-810e-0a6f60ad974f",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "socket_close",
+      "socket": "b296981f-7814-4d8d-810e-0a6f60ad974f",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "socket_open",
+      "socket": "bac7a495-249b-4f8a-a6eb-b28eec3d90e7",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "subscribe",
+      "socket": "bac7a495-249b-4f8a-a6eb-b28eec3d90e7",
+      "instruments": [
+        256265,
+        264969,
+        910082
+      ]
+    },
+    {
+      "event": "mode",
+      "socket": "bac7a495-249b-4f8a-a6eb-b28eec3d90e7",
+      "instruments": [
+        "full",
+        [
+          256265,
+          264969,
+          910082
+        ]
+      ]
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "socket_open",
+      "socket": "7350f690-5ba6-4e55-b5de-59157a2280a8",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "subscribe",
+      "socket": "7350f690-5ba6-4e55-b5de-59157a2280a8",
+      "instruments": [
+        220161
+      ]
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "quote_offered",
+      "quote": "initial",
+      "instrument": 256265,
+      "price": 12500
+    },
+    {
+      "event": "quote_written",
+      "quote": "initial",
+      "socket": "bac7a495-249b-4f8a-a6eb-b28eec3d90e7",
+      "instrument": 256265
+    },
+    {
+      "event": "quote_offered",
+      "quote": "initial-sentinel",
+      "instrument": 220161,
+      "price": 12500
+    },
+    {
+      "event": "quote_written",
+      "quote": "initial-sentinel",
+      "socket": "7350f690-5ba6-4e55-b5de-59157a2280a8",
+      "instrument": 220161
+    },
+    {
+      "event": "socket_reset",
+      "socket": "bac7a495-249b-4f8a-a6eb-b28eec3d90e7",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "socket_close",
+      "socket": "bac7a495-249b-4f8a-a6eb-b28eec3d90e7",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "upgrade_wait",
+      "gate": "reset-replacement",
+      "socket": "0afb039d-4240-496e-9694-d6ffde51dea3",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "quote_offered",
+      "quote": "before-reset-replacement",
+      "instrument": 256265,
+      "price": 12511
+    },
+    {
+      "event": "quote_offered",
+      "quote": "before-reset-replacement-sentinel",
+      "instrument": 220161,
+      "price": 12511
+    },
+    {
+      "event": "quote_written",
+      "quote": "before-reset-replacement-sentinel",
+      "socket": "7350f690-5ba6-4e55-b5de-59157a2280a8",
+      "instrument": 220161
+    },
+    {
+      "event": "socket_open",
+      "socket": "0afb039d-4240-496e-9694-d6ffde51dea3",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "subscribe",
+      "socket": "0afb039d-4240-496e-9694-d6ffde51dea3",
+      "instruments": [
+        256265,
+        264969,
+        910082
+      ]
+    },
+    {
+      "event": "mode",
+      "socket": "0afb039d-4240-496e-9694-d6ffde51dea3",
+      "instruments": [
+        "full",
+        [
+          256265,
+          264969,
+          910082
+        ]
+      ]
+    },
+    {
+      "event": "quote_offered",
+      "quote": "after-reset",
+      "instrument": 256265,
+      "price": 12501
+    },
+    {
+      "event": "quote_written",
+      "quote": "after-reset",
+      "socket": "0afb039d-4240-496e-9694-d6ffde51dea3",
+      "instrument": 256265
+    },
+    {
+      "event": "quote_offered",
+      "quote": "after-reset-sentinel",
+      "instrument": 220161,
+      "price": 12501
+    },
+    {
+      "event": "quote_written",
+      "quote": "after-reset-sentinel",
+      "socket": "7350f690-5ba6-4e55-b5de-59157a2280a8",
+      "instrument": 220161
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "close_wait",
+      "gate": "late-close",
+      "socket": "0afb039d-4240-496e-9694-d6ffde51dea3",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "quote_offered",
+      "quote": "while-close-unconfirmed",
+      "instrument": 256265,
+      "price": 12512
+    },
+    {
+      "event": "quote_written",
+      "quote": "while-close-unconfirmed",
+      "socket": "0afb039d-4240-496e-9694-d6ffde51dea3",
+      "instrument": 256265
+    },
+    {
+      "event": "quote_offered",
+      "quote": "while-close-unconfirmed-sentinel",
+      "instrument": 220161,
+      "price": 12512
+    },
+    {
+      "event": "quote_written",
+      "quote": "while-close-unconfirmed-sentinel",
+      "socket": "7350f690-5ba6-4e55-b5de-59157a2280a8",
+      "instrument": 220161
+    },
+    {
+      "event": "close_ack",
+      "socket": "0afb039d-4240-496e-9694-d6ffde51dea3",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "socket_close",
+      "socket": "0afb039d-4240-496e-9694-d6ffde51dea3",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "socket_open",
+      "socket": "054310fc-c008-460d-99d7-fc1db1928c9d",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "subscribe",
+      "socket": "054310fc-c008-460d-99d7-fc1db1928c9d",
+      "instruments": [
+        256265,
+        264969,
+        910082
+      ]
+    },
+    {
+      "event": "mode",
+      "socket": "054310fc-c008-460d-99d7-fc1db1928c9d",
+      "instruments": [
+        "full",
+        [
+          256265,
+          264969,
+          910082
+        ]
+      ]
+    },
+    {
+      "event": "quote_offered",
+      "quote": "after-late-close",
+      "instrument": 256265,
+      "price": 12502
+    },
+    {
+      "event": "quote_written",
+      "quote": "after-late-close",
+      "socket": "054310fc-c008-460d-99d7-fc1db1928c9d",
+      "instrument": 256265
+    },
+    {
+      "event": "quote_offered",
+      "quote": "after-late-close-sentinel",
+      "instrument": 220161,
+      "price": 12502
+    },
+    {
+      "event": "quote_written",
+      "quote": "after-late-close-sentinel",
+      "socket": "7350f690-5ba6-4e55-b5de-59157a2280a8",
+      "instrument": 220161
+    },
+    {
+      "event": "close_ack",
+      "socket": "054310fc-c008-460d-99d7-fc1db1928c9d",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "socket_close",
+      "socket": "054310fc-c008-460d-99d7-fc1db1928c9d",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "upgrade_wait",
+      "gate": "old-generation-upgrade",
+      "socket": "35521d73-7126-430a-8b4f-e1cdedfb4436",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "manual_login_simulated"
+    },
+    {
+      "event": "exchange",
+      "scenario": "ok"
+    },
+    {
+      "event": "close_ack",
+      "socket": "7350f690-5ba6-4e55-b5de-59157a2280a8",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "socket_close",
+      "socket": "7350f690-5ba6-4e55-b5de-59157a2280a8",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "socket_open",
+      "socket": "7fceccd6-3327-431e-b374-b7e0a130a113",
+      "brokerGeneration": 2
+    },
+    {
+      "event": "subscribe",
+      "socket": "7fceccd6-3327-431e-b374-b7e0a130a113",
+      "instruments": [
+        220161
+      ]
+    },
+    {
+      "event": "socket_open",
+      "socket": "35521d73-7126-430a-8b4f-e1cdedfb4436",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "close_ack",
+      "socket": "35521d73-7126-430a-8b4f-e1cdedfb4436",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "socket_close",
+      "socket": "35521d73-7126-430a-8b4f-e1cdedfb4436",
+      "brokerGeneration": 1
+    },
+    {
+      "event": "socket_open",
+      "socket": "6874e6c2-3ce3-4805-a388-8d5341dba9cc",
+      "brokerGeneration": 2
+    },
+    {
+      "event": "subscribe",
+      "socket": "6874e6c2-3ce3-4805-a388-8d5341dba9cc",
+      "instruments": [
+        256265,
+        264969,
+        910082
+      ]
+    },
+    {
+      "event": "mode",
+      "socket": "6874e6c2-3ce3-4805-a388-8d5341dba9cc",
+      "instruments": [
+        "full",
+        [
+          256265,
+          264969,
+          910082
+        ]
+      ]
+    },
+    {
+      "event": "quote_offered",
+      "quote": "after-upgrade-rotation",
+      "instrument": 256265,
+      "price": 12503
+    },
+    {
+      "event": "quote_written",
+      "quote": "after-upgrade-rotation",
+      "socket": "6874e6c2-3ce3-4805-a388-8d5341dba9cc",
+      "instrument": 256265
+    },
+    {
+      "event": "quote_offered",
+      "quote": "after-upgrade-rotation-sentinel",
+      "instrument": 220161,
+      "price": 12503
+    },
+    {
+      "event": "quote_written",
+      "quote": "after-upgrade-rotation-sentinel",
+      "socket": "7fceccd6-3327-431e-b374-b7e0a130a113",
+      "instrument": 220161
+    },
+    {
+      "event": "close_ack",
+      "socket": "7fceccd6-3327-431e-b374-b7e0a130a113",
+      "brokerGeneration": 2
+    },
+    {
+      "event": "socket_close",
+      "socket": "7fceccd6-3327-431e-b374-b7e0a130a113",
+      "brokerGeneration": 2
+    },
+    {
+      "event": "close_wait",
+      "gate": "suspension",
+      "socket": "6874e6c2-3ce3-4805-a388-8d5341dba9cc",
+      "brokerGeneration": 2
+    },
+    {
+      "event": "manual_login_simulated"
+    },
+    {
+      "event": "exchange",
+      "scenario": "ok"
+    },
+    {
+      "event": "socket_open",
+      "socket": "d61ce2bf-2eeb-48cd-94c8-16c3718eee0c",
+      "brokerGeneration": 3
+    },
+    {
+      "event": "subscribe",
+      "socket": "d61ce2bf-2eeb-48cd-94c8-16c3718eee0c",
+      "instruments": [
+        220161
+      ]
+    },
+    {
+      "event": "close_ack",
+      "socket": "6874e6c2-3ce3-4805-a388-8d5341dba9cc",
+      "brokerGeneration": 2
+    },
+    {
+      "event": "socket_close",
+      "socket": "6874e6c2-3ce3-4805-a388-8d5341dba9cc",
+      "brokerGeneration": 2
+    },
+    {
+      "event": "socket_open",
+      "socket": "b2b0ca2b-992b-445d-9405-e3a8822d8cee",
+      "brokerGeneration": 3
+    },
+    {
+      "event": "subscribe",
+      "socket": "b2b0ca2b-992b-445d-9405-e3a8822d8cee",
+      "instruments": [
+        256265,
+        264969,
+        910082
+      ]
+    },
+    {
+      "event": "mode",
+      "socket": "b2b0ca2b-992b-445d-9405-e3a8822d8cee",
+      "instruments": [
+        "full",
+        [
+          256265,
+          264969,
+          910082
+        ]
+      ]
+    },
+    {
+      "event": "quote_offered",
+      "quote": "after-suspension",
+      "instrument": 256265,
+      "price": 12504
+    },
+    {
+      "event": "quote_written",
+      "quote": "after-suspension",
+      "socket": "b2b0ca2b-992b-445d-9405-e3a8822d8cee",
+      "instrument": 256265
+    },
+    {
+      "event": "quote_offered",
+      "quote": "after-suspension-sentinel",
+      "instrument": 220161,
+      "price": 12504
+    },
+    {
+      "event": "quote_written",
+      "quote": "after-suspension-sentinel",
+      "socket": "d61ce2bf-2eeb-48cd-94c8-16c3718eee0c",
+      "instrument": 220161
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 3
+    },
+    {
+      "event": "subscribe",
+      "socket": "b2b0ca2b-992b-445d-9405-e3a8822d8cee",
+      "instruments": [
+        910002
+      ]
+    },
+    {
+      "event": "mode",
+      "socket": "b2b0ca2b-992b-445d-9405-e3a8822d8cee",
+      "instruments": [
+        "full",
+        [
+          910002
+        ]
+      ]
+    },
+    {
+      "event": "historical",
+      "brokerGeneration": 3,
+      "instrument": 421633,
+      "interval": "minute"
+    },
+    {
+      "event": "profile",
+      "scenario": "ok",
+      "brokerGeneration": 3
+    },
+    {
+      "event": "close_ack",
+      "socket": "b2b0ca2b-992b-445d-9405-e3a8822d8cee",
+      "brokerGeneration": 3
+    },
+    {
+      "event": "socket_close",
+      "socket": "b2b0ca2b-992b-445d-9405-e3a8822d8cee",
+      "brokerGeneration": 3
+    }
+  ],
+  "sockets": [
+    {
+      "id": "d61ce2bf-2eeb-48cd-94c8-16c3718eee0c",
+      "brokerGeneration": 3,
+      "subscriptions": [
+        220161
+      ]
+    }
+  ]
+}

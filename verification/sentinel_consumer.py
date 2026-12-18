@@ -1,6 +1,7 @@
 """Separate, market-data-only process for the future Sentinel consumer contract."""
 import base64
 import datetime
+import hashlib
 import http.server
 import json
 import os
@@ -35,19 +36,30 @@ class Socket:
         self.socket = socket.create_connection((BROKER.hostname, BROKER.port), timeout=2)
         query = urllib.parse.urlencode({"api_key": credential["apiKey"], "access_token": credential["accessToken"]})
         key = base64.b64encode(os.urandom(16)).decode()
-        self.socket.sendall((f"GET /?{query} HTTP/1.1\r\nHost: {BROKER.netloc}\r\nUpgrade: websocket\r\n"
-                             f"Connection: Upgrade\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n"
-                             "Sec-WebSocket-Protocol: binary\r\n\r\n").encode())
-        headers = bytearray()
-        while not headers.endswith(b"\r\n\r\n"):
-            byte = self.socket.recv(1)
-            if not byte or len(headers) > 4096:
-                self.socket.close()
-                raise ValueError("Fixture broker handshake incomplete")
-            headers.extend(byte)
-        if not headers.startswith(b"HTTP/1.1 101 "):
+        try:
+            self.socket.sendall((f"GET /?{query} HTTP/1.1\r\nHost: {BROKER.netloc}\r\nUpgrade: websocket\r\n"
+                                 f"Connection: Upgrade\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n"
+                                 "Sec-WebSocket-Protocol: binary\r\n\r\n").encode())
+            headers = bytearray()
+            while not headers.endswith(b"\r\n\r\n"):
+                byte = self.socket.recv(1)
+                if not byte or len(headers) > 4096:
+                    raise OSError("Fixture broker handshake outcome unknown")
+                headers.extend(byte)
+            response = bytes(headers).split(b"\r\n")
+            status_line = response[0].split(b" ", 2)
+            if len(status_line) < 2 or status_line[0] != b"HTTP/1.1" or not status_line[1].isdigit():
+                raise OSError("Fixture broker handshake outcome unknown")
+            if status_line[1] != b"101":
+                raise ValueError("Fixture broker refused handshake")
+            accept = base64.b64encode(hashlib.sha1((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest())
+            fields = dict((name.lower(), value.strip()) for name, _, value in
+                          (line.partition(b":") for line in response[1:] if b":" in line))
+            if fields.get(b"sec-websocket-accept") != accept:
+                raise OSError("Fixture broker handshake outcome unknown")
+        except (OSError, ValueError):
             self.socket.close()
-            raise ValueError("Fixture broker refused handshake")
+            raise
         self.subscriptions = set()
 
     def change(self, desired):
@@ -62,14 +74,15 @@ class Socket:
         opcode, payload = read_frame(self.socket.recv)
         if opcode == 9:
             self.socket.sendall(frame(10, payload, masked=True))
-        return opcode
+        return opcode, payload
 
     def close(self):
         try:
             self.socket.sendall(frame(8, struct.pack("!H", 1000), masked=True))
             deadline = time.monotonic() + 2
             while time.monotonic() < deadline:
-                if self.receive(0.15) == 8:
+                received = self.receive(0.15)
+                if received and received[0] == 8:
                     return True
         except (OSError, EOFError):
             pass
@@ -103,6 +116,7 @@ def main():
     allocation = False
     fenced = False
     connected_generation = None
+    binary_quotes = 0
     while not stop.is_set():
         if time.monotonic() - last_poll >= 0.45:
             last_poll = time.monotonic()
@@ -140,7 +154,7 @@ def main():
                     remote = Socket(credential)
                     connected_generation = version["generation"]
             except ValueError:
-                # The fixture peer explicitly rejected the upgrade or failed to complete it.
+                # A complete non-101 response confirms the fixture peer declined the upgrade.
                 remote = None
             except OSError:
                 fenced = allocation
@@ -149,14 +163,18 @@ def main():
         with mutex:
             desired = set(DESIRED)
             state.update({"generation": version["generation"] if version else 0, "usable": usable,
-                          "connected": remote is not None, "socketFenced": fenced, "desired": sorted(desired)})
+                          "connected": remote is not None, "socketFenced": fenced,
+                          "binaryQuotes": binary_quotes, "desired": sorted(desired)})
 
         if remote is None:
             stop.wait(0.10)
         else:
             try:
                 remote.change(desired)
-                if remote.receive(0.10) == 8:
+                received = remote.receive(0.10)
+                if received and received[0] == 2 and len(received[1]) > 1:
+                    binary_quotes += 1
+                if received and received[0] == 8:
                     remote.socket.sendall(frame(8, struct.pack("!H", 1000), masked=True))
                     remote.socket.close()
                     remote = None

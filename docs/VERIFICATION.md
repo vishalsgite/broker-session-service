@@ -50,6 +50,25 @@ All results below use controlled mock or broker-free tests. [Packaged evidence a
 | BSS-17 | Pass. BSS and S1 packaged builds and regression gates completed. The evidence records exact executed and conditional populations. |
 | BSS-18 | Pass. Source inventory, runbooks, configuration, artifact identities and checksummed evidence accompany the two Git publications. |
 
+## BSS-01R recovery fixture
+
+Use a fresh disposable project. Stop the previous fixture first if it uses the same loopback ports. The recovery profile gives two slots to MBDC and one to Sentinel. MBDC runs one active connection with a generated NIFTY-first manifest for invented instruments.
+
+```powershell
+# From BSS. Build bss:fixture-1.0.0 from this repository if the verified fixture image is absent.
+python -B verification/make_recovery_manifest.py
+python -B verification/test_sentinel_upgrade.py
+New-Item -ItemType Directory -Force fixture-output/mbdc
+Copy-Item -LiteralPath C:\fixture\s1\market-data-service-1.0.0-SNAPSHOT.jar -Destination fixture-output/mbdc/app.jar
+docker build --pull=false -f verification/jar.Dockerfile -t mbdc:bss01r-fixture fixture-output/mbdc
+$env:BSS_FIXTURE_ISSUER = 'true'
+docker compose --project-name bss01r-fixture --env-file verification/fixture.env -f verification/compose.yml -f verification/compose-recovery.yml up -d bss mbdc probe sentinel
+python -B verification/run_recovery.py --phase all
+docker compose --project-name bss01r-fixture --env-file verification/fixture.env -f verification/compose.yml -f verification/compose-recovery.yml stop
+```
+
+The runner saves events in `fixture-output/recovery`. To resume a named phase, verify the preceding ledger rows and inspect the running mock and its gates. Preserve a copy of any failed attempt before resuming. The evidence distinguishes an offer without a subscribed S1 socket from a frame written to a retired socket. [Source review](RECOVERY_REVIEW.md) · [Recovery evidence](../verification/evidence/2026-12-18-recovery/)
+
 ## Gates
 
 ```powershell

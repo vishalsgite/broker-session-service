@@ -1,0 +1,1343 @@
+{
+  "runs": [
+    {
+      "build": "FAILURE",
+      "command": "mvn -o -Dtest=KiteTransportRecoveryTest,KiteGenerationRecoveryTest test",
+      "discovered": 7,
+      "errors": 0,
+      "failedMethods": [
+        "KiteTransportRecoveryTest.terminalErrorRetiresLocalTransportAndUsesOnlyAnAlreadyAllocatedSpare",
+        "KiteTransportRecoveryTest.stalledCloseTimesOutButLaterPeerConfirmationReturnsTheSlot",
+        "KiteTransportRecoveryTest.rejectedUpgradeReturnsItsSlotButInterruptedAndInvalid101UpgradesDoNot",
+        "KiteGenerationRecoveryTest.rotationWhileOldHandshakeIsPendingConnectsOnlyTheLatestAndReplaysOnce",
+        "KiteGenerationRecoveryTest.usabilityReturningDuringPendingSuspensionRecoversEvenWithTheSameGeneration"
+      ],
+      "failures": 5,
+      "passed": 2,
+      "skipped": 0
+    },
+    {
+      "build": "FAILURE",
+      "command": "mvn -o -Dtest=KiteTransportRecoveryTest,KiteGenerationRecoveryTest,WebSocketFrameListenerTest,WebSocketConnectionManagerTest,ConnectionHealthMonitorImplTest,HttpBrokerSessionClientTest,ReconnectManagerTest test",
+      "discovered": 32,
+      "errors": 0,
+      "failedMethod": "WebSocketConnectionManagerTest.coldReconnectRestoresSavedStatesOnceAndRecordsOnlyFreshSocketObservations",
+      "failures": 1,
+      "passed": 31,
+      "recoveryTestsPassed": 7,
+      "skipped": 0
+    },
+    {
+      "build": "SUCCESS",
+      "command": "mvn -o -Dmbdc.recovery.kafka-test=true test package",
+      "conditionalSkip": {
+        "class": "MarketDataServiceApplicationTests",
+        "reason": "System property [isolated.test.infrastructure] does not exist",
+        "test": "contextLoads"
+      },
+      "discovered": 931,
+      "errors": 0,
+      "failures": 0,
+      "passed": 930,
+      "skipped": 1
+    },
+    {
+      "build": "SUCCESS",
+      "command": "mvn -o -B clean verify",
+      "discovered": 3,
+      "errors": 0,
+      "failures": 0,
+      "passed": 3,
+      "skipped": 0
+    },
+    {
+      "build": "SUCCESS",
+      "command": "mvn -o -f flink-datalake/pom.xml test package",
+      "conditionalSkip": "archivePreservesCommittedVersionsAndExcludesAbortedCorrection requires mbdc.archive.kafka-test and isolated Kafka",
+      "discovered": 103,
+      "errors": 0,
+      "failures": 0,
+      "passed": 102,
+      "reused": true,
+      "skipped": 1
+    },
+    {
+      "baselineDiscovered": 3,
+      "baselineErrors": 1,
+      "baselineFailures": 1,
+      "baselinePassed": 1,
+      "command": "python -B verification/test_sentinel_upgrade.py",
+      "updatedDiscovered": 4,
+      "updatedErrors": 0,
+      "updatedFailures": 0,
+      "updatedPassed": 4
+    },
+    {
+      "command": "python -B -u verification/run_recovery.py --phase all",
+      "completedChecks": 7,
+      "result": "PASS"
+    }
+  ],
+  "s1FinalPopulation": [
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.auth.service.AngelOneAuthServiceImplTest",
+      "tests": 13
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.auth.service.DhanAuthServiceImplTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.calendar.provider.NseHolidayProviderTest",
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.calendar.repository.JdbcTradingCalendarRepositoryIntegrationTest",
+      "tests": 0
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.calendar.resolver.DerivativeExpiryResolverTest",
+      "tests": 9
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.calendar.resolver.MarketSessionResolverTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.calendar.service.TradingCalendarServiceImplTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.candle.aggregator.InMemoryCandleAggregatorTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.candle.aggregator.MultiTimeFrameAggregatorTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.candle.correction.CandleCorrectionEnginePostgresTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.candle.correction.CandleCorrectionEngineTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.candle.correction.outbox.CandleCorrectionOutboxDispatcherTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.candle.correction.outbox.CandleCorrectionOutboxPostgresTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.candle.reconstruction.CommittedCandleReconstructionPostgresTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.candle.repository.JdbcCandleRepositoryTest",
+      "tests": 11
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.candle.repository.UpsertWithArchiveIntentAtomicityPostgresTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.candle.scheduler.CandleWatermarkSchedulerTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.common.time.HighResolutionNanoClockTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.config.kafka.KafkaTopicConfigTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.config.security.ServiceApiTokenFilterTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.angelone.AngelOneProtocolTypesTest",
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.dhan.DhanProtocolTypesTest",
+      "tests": 9
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.health.ConnectionHealthMonitorImplTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.manager.AngelOneWebSocketConnectionManagerTest",
+      "tests": 14
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.manager.DhanWebSocketConnectionManagerTest",
+      "tests": 13
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.manager.KiteGenerationRecoveryTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.manager.WebSocketConnectionManagerTest",
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.ownership.LiveGatewayOwnershipPostgresTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.provider.AngelOneLiveMarketDataProviderTest",
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.provider.DhanLiveMarketDataProviderTest",
+      "tests": 8
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.provider.KiteLiveMarketDataProviderTest",
+      "tests": 8
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.provider.LiveProviderRegistryTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.reconnect.ReconnectManagerTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.rust.RawFrameDiskSpoolerTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.rust.RustFrameForwardingBridgeTest",
+      "tests": 12
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.session.HttpBrokerSessionClientTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.websocket.AngelOneWebSocketFrameListenerTest",
+      "tests": 10
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.websocket.DhanWebSocketFrameListenerTest",
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.websocket.JavaNetAngelOneWebSocketClientTest",
+      "tests": 10
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.websocket.JavaNetDhanWebSocketClientTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.websocket.KiteTransportRecoveryTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.connectivity.websocket.WebSocketFrameListenerTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.archive.HistoricalArchiveEventPublisherTest",
+      "tests": 11
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.archive.HistoricalArchiveEventPublisherWiringTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.archive.HistoricalArchiveOutboxPostgresTest",
+      "tests": 11
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.archive.HistoricalArchiveSpoolerTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.archive.HistoricalArchiveSpoolReplayEngineTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.backfill.BackfillTaskCoordinatorTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.backfill.BackfillWorkerTest",
+      "tests": 12
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.backfill.MultiInstrumentBackfillEngineTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.chunk.HistoricalDateChunkerTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.client.KiteHistoricalClientImplTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.controller.ExportControllerTest",
+      "tests": 9
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.coverage.HistoricalCoverageGapDetectionSchedulerTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.coverage.HistoricalCoverageGapDetectionServiceTest",
+      "tests": 11
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.coverage.JdbcCoverageLedgerRepositoryPostgresTest",
+      "tests": 0
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.dataset.ConstituentDeduplicatorTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.dataset.DatasetKeyGeneratorTest",
+      "tests": 8
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.dataset.DatasetProcessingFoundationPostgresTest",
+      "tests": 26
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.dataset.JdbcResearchDatasetRevisionPublicationRepositoryPostgresTest",
+      "tests": 0
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.dataset.KafkaResearchDatasetRevisionEventPublisherTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.dataset.ResearchDatasetRevisionEventFactoryTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.dataset.ResearchDatasetRevisionPublicationEventListenerTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.dataset.ResearchDatasetRevisionPublicationRecoverySchedulerTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.dataset.ResearchDatasetRevisionPublicationServiceTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.dataset.ResearchDatasetRevisionServicePublicationTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.derivation.CandleCorrectionReconciliationConsumerTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.derivation.DerivationJobRecoverySchedulerTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.derivation.DerivationJobStatusPollerTest",
+      "tests": 21
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.derivation.DerivationOrchestrationServiceTest",
+      "tests": 8
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.derivation.DerivationSessionBoundaryResolverTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.derivation.DerivationTaskSpecDtoTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.derivation.FlinkRestClientTest",
+      "tests": 12
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.derivation.IcebergSnapshotInspectorClientTest",
+      "tests": 9
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.derivation.StalePartitionReprocessingSchedulerTest",
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.dhan.DhanHistoricalClientTest",
+      "tests": 20
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.dhan.DhanRequestRateLimiterSharingTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.dhan.DhanRequestRateLimiterTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.dhan.DhanRollingOptionClientTest",
+      "tests": 8
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.export.ExportJobExecutionServiceTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.export.ExportJobRecoverySchedulerTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.export.ExportJobServiceTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.export.JdbcExportJobRepositoryPostgresTest",
+      "tests": 0
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.export.ParquetExportClientTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.lineage.DatasetLineageControllerTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.lineage.DatasetLineageServiceTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.manifest.DatasetCompletenessStatusTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.manifest.DatasetManifestEventFactoryTest",
+      "tests": 11
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.manifest.DatasetManifestPublicationRecoverySchedulerTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.manifest.DatasetManifestServiceTest",
+      "tests": 18
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.manifest.JdbcDatasetManifestPublicationRepositoryPostgresTest",
+      "tests": 0
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.manifest.KafkaDatasetManifestEventPublisherTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.model.HistoricalCandleRecordTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.observability.HistoricalProcessingMetricsTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.observability.StalePartitionBacklogMetricsTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.query.HistoricalDatasetQueryServiceTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.query.IcebergHistoricalQueryClientTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.query.RevisionSnapshotResolverTest",
+      "tests": 9
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.query.RollingOptionHistoricalQueryClientTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.query.RollingOptionHistoricalQueryServiceTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.repository.JdbcHistoricalBackfillRepositoryTest",
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.rollingoption.RollingOptionIngestionPostgresTest",
+      "tests": 14
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.historical.service.HistoricalDataServiceImplTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.ingestion.parser.KiteBinaryPacketDecoderTest",
+      "tests": 10
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.ingestion.pipeline.IngestionWorkerBatchIsolationTest",
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.ingestion.routing.InstrumentPartitionRouterOrderingTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.angelone.AngelOneInstrumentMappingSyncServiceSnapshotTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.angelone.AngelOneInstrumentMappingSyncServiceTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.angelone.AngelOneScripMasterParserTest",
+      "tests": 9
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.canonical.CanonicalInstrumentIdGeneratorTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.canonical.CanonicalInstrumentMappingServiceImplTest",
+      "tests": 29
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.canonical.CanonicalInstrumentSegmentResolverTest",
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.canonical.JdbcCanonicalInstrumentRepositoryPostgresTest",
+      "tests": 0
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.contractspec.JdbcInstrumentContractSpecHistoryRepositoryPostgresTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.dhan.DhanInstrumentMappingSyncServiceSnapshotTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.dhan.DhanInstrumentMappingSyncServiceTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.dhan.DhanScripMasterParserTest",
+      "tests": 8
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.kite.KiteInstrumentMappingSyncServiceReferenceDataHooksTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.kite.KiteInstrumentMappingSyncServiceSnapshotTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.kite.KiteInstrumentMappingSyncServiceTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.parser.StreamingCsvInstrumentParserTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.resolver.InMemoryInstrumentResolverIdentityTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.scheduler.ProviderInstrumentMappingSyncSchedulerTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.service.InstrumentMasterStartupTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.snapshot.InstrumentMasterSnapshotRecorderImplTest",
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.instrument.snapshot.JdbcInstrumentMasterSnapshotRepositoryPostgresTest",
+      "tests": 0
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 1,
+      "suite": "com.marketdata.MarketDataServiceApplicationTests",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.migration.FlywayMigrationVersionUniquenessTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.migration.TimescaleCompressionPolicyMigrationTest",
+      "tests": 0
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.normalization.mapper.DefaultTickNormalizationMapperTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.normalization.service.MarketDataNormalizationServiceImplTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.normalization.timestamp.ExchangeTimestampNormalizerTest",
+      "tests": 8
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.observability.alert.SlackAlertNotificationChannelTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.observability.health.ProviderFreshnessHealthIndicatorTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.observability.health.WebSocketLivenessHealthIndicatorTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.observability.logging.JsonLinesEncoderTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.observability.logging.RetainingRollingFileAppenderTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.observability.tracing.KafkaTraceHeadersTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.persistence.archive.GarageRemoteArchivePromoterTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.persistence.archive.HypertableLifecycleSchedulerTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.persistence.batch.TickBatchBufferTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.persistence.repository.ArchiveManifestRepositoryPostgresTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.persistence.repository.JdbcTimescaleTickRepositoryIntegrationTest",
+      "tests": 0
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.persistence.writer.AsyncTimescaleBatchWriterTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.persistence.writer.CommittedTickPersistenceTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.persistence.writer.RedisQuoteCacheWriterTest",
+      "tests": 9
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.publishing.dlq.FallbackDiskSpoolerTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.publishing.kafka.KafkaTickEventPublisherTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.publishing.kafka.PartitionKeyResolverTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.publishing.schema.MarketEventSchemaRegistryTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.publishing.service.MarketDataPublishingServiceImplTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.quality.anomaly.SpikeFilterTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.quality.deduplication.MemoryBoundedTickDeduplicatorTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.quality.quarantine.KafkaDlqQuarantineHandlerTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.quality.rule.MarketDepthIntegrityRuleTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.quality.rule.OpenInterestSanityRuleTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.quality.validator.MarketDataQualityStateConcurrencyTest",
+      "tests": 20
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.quality.validator.MarketDataQualityValidatorPartialQuoteTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.recovery.checkpoint.CheckpointManagerImplTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.recovery.checkpoint.JdbcCheckpointRepositoryPostgresTest",
+      "tests": 0
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.recovery.checkpoint.JdbcCheckpointRepositoryTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.recovery.gap.GapDetectionServiceTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.recovery.reconciliation.PipelineConsistencyReconciliationServiceTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.recovery.replay.SpoolReplayEngineTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.referencedata.corporateaction.JdbcCorporateActionRepositoryPostgresTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.referencedata.indexcatalog.JdbcReferenceIndexCatalogRepositoryPostgresTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.referencedata.indexconstituent.JdbcIndexConstituentRepositoryPostgresTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.referencedata.rate.JdbcRiskFreeRateRepositoryPostgresTest",
+      "tests": 7
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.referencedata.rate.RiskFreeRateServiceImplTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.rustsidecar.client.RustSidecarClientTest",
+      "tests": 4
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.subscription.controller.RestrictedLiveScopeControllerTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.subscription.manager.SubscriptionModeRequirementRegistryTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.subscription.manager.SubscriptionReconcilerTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.subscription.repository.JdbcSubscriptionRepositoryTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.subscription.selection.AdaptiveSelectionPolicyTest",
+      "tests": 2
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.subscription.selection.AntiChurnSelectionManagerTest",
+      "tests": 1
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.subscription.selection.MarketContextProviderTest",
+      "tests": 3
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.subscription.selection.RestrictedLiveUniverseTest",
+      "tests": 5
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.subscription.service.SubscriptionServiceLifecycleTest",
+      "tests": 6
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suite": "com.marketdata.subscription.strategy.DynamicAtmOptionStrategyTest",
+      "tests": 2
+    }
+  ]
+}

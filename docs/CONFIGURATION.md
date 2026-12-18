@@ -22,7 +22,7 @@ Install the trusted site certificate and private key as a read-only PKCS12 keyst
 | `BSS_PUBLIC_BASE` | Exact HTTPS owner-facing origin. Append `/callback/v1/kite` for the Kite developer-console registration. |
 | `BSS_KITE_API_BASE`, `BSS_KITE_LOGIN` | Validated production defaults `https://api.kite.trade` and `https://kite.zerodha.com/connect/login`. |
 | `BSS_ISSUER_ENABLED` | Defaults to false. Enable after the old S1 issuer is fenced. |
-| `BSS_CONNECTION_CEILING`, `BSS_MBDC_SLOTS`, `BSS_SENTINEL_SLOTS` | Default 3, 1 and 1. The sum is bounded by the configured ceiling. The historical identity has zero slots. |
+| `BSS_CONNECTION_CEILING`, `BSS_MBDC_SLOTS`, `BSS_SENTINEL_SLOTS` | Default 3, 1 and 1. The sum is bounded by the configured ceiling. The historical identity has zero slots. Give MBDC two slots and Sentinel one when the gateway requires an allocated spare. Keep MBDC's desired active socket count at one. |
 | `BSS_REQUEST_TIMEOUT`, `BSS_INTENT_LIFETIME`, `BSS_OPERATION_TIMEOUT` | Default 4 seconds, 5 minutes and 15 seconds. The operation deadline exceeds the single outbound request timeout. |
 | `BSS_RECONCILE_INTERVAL`, `BSS_VALIDATION_INTERVAL`, `BSS_VALIDATION_RETRY` | Default 2 seconds, 30 seconds and 10 seconds. Failed validations use the bounded retry cadence. |
 | `BSS_VALIDATION_MAX_AGE`, `BSS_EXPIRY_MARGIN` | Default 3 minutes and 15 seconds. Credentials stop being served at the earlier deadline. |
