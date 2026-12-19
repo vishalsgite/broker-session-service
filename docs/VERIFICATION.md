@@ -80,7 +80,7 @@ mvn -o -f flink-datalake/pom.xml test package
 mvn -B clean verify
 ```
 
-The standalone S1 context test requires explicit isolated datasource and Redis properties. The packaged fixture checks full-context startup and real dependencies. The optional Flink bounded archive test requires an explicit loopback Kafka endpoint. The [evidence bundle](../verification/evidence/) records which tests ran and the dispositions of conditional cases. The existing NIFTY F.4/F.4R power-loss, quote latency and downstream authority gates stay in the [release status](https://github.com/vishal-gite/market-data-service/blob/main/docs/01-overview/IMPLEMENTATION_STATUS.md#current-release-boundary).
+The standalone S1 context test requires explicit isolated datasource and Redis properties. The packaged fixture checks full-context startup and real dependencies. The optional Flink bounded archive test requires an explicit loopback Kafka endpoint. The [evidence bundle](../verification/evidence/) records which tests ran and the dispositions of conditional cases. The existing NIFTY F.4/F.4R power-loss, quote latency and downstream authority gates stay in the [release status](https://github.com/vishalsgite/Market-Broker-Data-Cluster/blob/main/docs/01-overview/IMPLEMENTATION_STATUS.md#current-release-boundary).
 
 ## Targeted live evidence
 

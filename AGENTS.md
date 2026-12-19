@@ -1,5 +1,7 @@
 # Broker Session Service agent instructions
 
+This service is part of **Veryathis**. Develop from `C:\Users\vshls\Veryathis\broker-session-service` and publish through `origin` to [the primary GitHub repository](https://github.com/vishalsgite/broker-session-service). Keep owner-local configuration and evidence out of Git.
+
 Start with [README](README.md), [session ownership](docs/ADR-001.md), [configuration](docs/CONFIGURATION.md), [operations](docs/OPERATIONS.md) and [verification](docs/VERIFICATION.md).
 
 - The verified session-owner scope is frozen for ordinary development. Use the published baseline and explicit owner authorization for new maintenance.

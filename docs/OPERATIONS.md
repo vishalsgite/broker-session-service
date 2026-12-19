@@ -73,7 +73,7 @@ docker compose -p <s1-project> up -d --no-deps app
 # Restart BSS with BSS_ISSUER_ENABLED=true through its versioned deployment configuration.
 ```
 
-The first two S1 commands apply to the old checkout and the final S1 command to the verified upgraded image and configuration. [MBDC gateway runbook](https://github.com/vishal-gite/market-data-service/blob/main/docs/09-operations/RUNBOOKS.md#single-live-gateway-and-historical-replicas)
+The first two S1 commands apply to the old checkout and the final S1 command to the verified upgraded image and configuration. [MBDC gateway runbook](https://github.com/vishalsgite/Market-Broker-Data-Cluster/blob/main/docs/09-operations/RUNBOOKS.md#single-live-gateway-and-historical-replicas)
 
 ## Rollback
 

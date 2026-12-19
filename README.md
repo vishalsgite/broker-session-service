@@ -1,5 +1,7 @@
 # Broker Session Service
 
+This service is part of **Veryathis**. Develop from `C:\Users\vshls\Veryathis\broker-session-service` and publish through `origin` to [the primary GitHub repository](https://github.com/vishalsgite/broker-session-service). Keep owner-local configuration and evidence out of Git.
+
 Broker Session Service (BSS) is the central session owner for a configured Kite Connect account and API application. Market Broker Data Cluster (MBDC, Service 1) and the future NIFTY 50 Sentinel can read the same committed generation while operating their own instruments, subscriptions and WebSockets.
 
 BSS handles manual operator login, callback correlation, token exchange, exact account and API-key verification, encrypted PostgreSQL storage, validation and deliberate logout. BSS exposes session metadata and authorized market-data credentials through [the v1 contract](docs/API.md). It holds no subscriptions and exposes no order endpoints.
