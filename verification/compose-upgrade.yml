@@ -1,0 +1,11 @@
+# No host ports shared with earlier packaged rehearsals.
+services:
+  probe:
+    ports: !override
+      - "127.0.0.1:28443:18443"
+      - "127.0.0.1:28098:18098"
+      - "127.0.0.1:28099:18099"
+  bss:
+    image: bss:e2e09-fixture
+    environment:
+      SPRING_FLYWAY_TARGET: "${BSS_UPGRADE_TARGET:-latest}"

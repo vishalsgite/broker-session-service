@@ -45,7 +45,11 @@ final class KiteGateway {
     KiteGateway(BrokerSettings settings, ObjectMapper json) {
         this.settings = settings;
         this.json = json;
-        http = new OkHttpClient.Builder()
+        http = client(settings);
+    }
+
+    static OkHttpClient client(BrokerSettings settings) {
+        return new OkHttpClient.Builder()
                 .callTimeout(settings.requestTimeout())
                 .followRedirects(false)
                 .followSslRedirects(false)
@@ -131,7 +135,7 @@ final class KiteGateway {
         }
     }
 
-    private static RequestBody once(RequestBody body) {
+    static RequestBody once(RequestBody body) {
         // Prevent OkHttp follow-up requests (including a retryable response) for broker writes.
         return new RequestBody() {
             @Override public MediaType contentType() { return body.contentType(); }

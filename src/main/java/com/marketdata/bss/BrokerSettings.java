@@ -16,7 +16,7 @@ record BrokerSettings(Scope scope, String apiKey, String apiSecret, String encry
                       int connectionCeiling, Map<String, Consumer> consumers) {
     record Scope(String owner, String provider, String account, String application) {
         Scope {
-            require(identifier(owner) && "KITE".equals(provider) && identifier(account) && identifier(application),
+            require(identifier(owner) && ("KITE".equals(provider) || "DHAN".equals(provider)) && identifier(account) && identifier(application),
                     "Invalid BSS owner/provider/account/application binding");
         }
     }
@@ -29,8 +29,17 @@ record BrokerSettings(Scope scope, String apiKey, String apiSecret, String encry
     }
 
     BrokerSettings {
-        require(scope != null && identifier(apiKey) && apiSecret != null && !apiSecret.isBlank(),
-                "BSS requires a scope and Kite application credentials");
+        boolean dhan = scope != null && "DHAN".equals(scope.provider());
+        require(scope != null && identifier(apiKey) && (dhan && "MANUAL".equals(apiKey)
+                        ? apiSecret == null || apiSecret.isEmpty()
+                        : apiSecret != null && !apiSecret.isBlank()),
+                "BSS requires a consistent application binding");
+        if (dhan) {
+            require(scope.account().matches("[0-9]{1,32}") && consumers != null
+                            && consumers.keySet().equals(java.util.Set.of("mbdc", "mbdc-history"))
+                            && consumers.get("mbdc-history").slots() == 0,
+                    "Invalid Dhan account or consumer policy");
+        }
         require(encryptionKey != null && validEncryptionKey(encryptionKey), "BSS requires a base64 256-bit AES key");
         require(bearer(ownerToken), "Invalid BSS owner bearer credential");
         if (mockMode) {
@@ -38,12 +47,19 @@ record BrokerSettings(Scope scope, String apiKey, String apiSecret, String encry
                             && URI.create(apiBase + "/connect/login").equals(brokerLogin)
                             && validBase(publicBase, "http") && "127.0.0.1".equals(publicBase.getHost()),
                     "Fixture endpoints must target the disposable mock and a loopback callback");
+        } else if (dhan) {
+            require(URI.create("https://api.dhan.co").equals(apiBase)
+                            && URI.create("https://auth.dhan.co").equals(brokerLogin)
+                            && validBase(publicBase, "https"), "Invalid Dhan origin");
         } else {
             require(URI.create("https://api.kite.trade").equals(apiBase)
                             && URI.create("https://kite.zerodha.com/connect/login").equals(brokerLogin)
                             && validBase(publicBase, "https"),
                     "Invalid HTTPS Kite API, login or BSS public base URL");
         }
+        require(!dhan || operationTimeout != null && requestTimeout != null
+                        && operationTimeout.compareTo(requestTimeout.multipliedBy(2)) > 0,
+                "The Dhan operation deadline must allow exchange and validation");
         require(between(requestTimeout, Duration.ofMillis(100), Duration.ofSeconds(30))
                         && between(intentLifetime, Duration.ofSeconds(10), Duration.ofMinutes(10))
                         && between(operationTimeout, requestTimeout.plusSeconds(1), Duration.ofMinutes(2))
@@ -53,8 +69,8 @@ record BrokerSettings(Scope scope, String apiKey, String apiSecret, String encry
                         && between(validationMaxAge, validationInterval.plus(requestTimeout), Duration.ofMinutes(15))
                         && between(expiryMargin, Duration.ZERO, Duration.ofMinutes(5)),
                 "Invalid BSS timeouts, validation policy or expiry margin");
-        require(connectionCeiling >= 1 && connectionCeiling <= 3 && consumers != null && !consumers.isEmpty(),
-                "Invalid Kite websocket ceiling or consumer configuration");
+        require(connectionCeiling >= 1 && connectionCeiling <= (dhan ? 5 : 3) && consumers != null && !consumers.isEmpty(),
+                "Invalid provider websocket ceiling or consumer configuration");
         var tokens = new HashSet<String>();
         tokens.add(ownerToken);
         for (var entry : consumers.entrySet()) {
@@ -65,9 +81,12 @@ record BrokerSettings(Scope scope, String apiKey, String apiSecret, String encry
                     "Invalid or duplicated BSS consumer identity, credential or socket allocation");
         }
         require(consumers.values().stream().mapToInt(Consumer::slots).sum() <= connectionCeiling,
-                "BSS consumer allocations exceed the Kite application ceiling");
+                "BSS consumer allocations exceed the provider ceiling");
         consumers = Map.copyOf(consumers);
     }
+
+    boolean dhan() { return "DHAN".equals(scope.provider()); }
+    boolean manualDhan() { return dhan() && "MANUAL".equals(apiKey); }
 
     static boolean identifier(String input) {
         return input != null && input.matches("[A-Za-z0-9_-]{1,100}");

@@ -30,21 +30,24 @@ final class SessionService {
     private final BrokerSettings settings;
     private final TokenCipher cipher;
     private final KiteGateway kite;
+    private final DhanGateway dhan;
     private final Clock clock;
     private final TransactionTemplate tx;
 
-    SessionService(SessionStore store, BrokerSettings settings, TokenCipher cipher, KiteGateway kite, Clock clock,
+    SessionService(SessionStore store, BrokerSettings settings, TokenCipher cipher, KiteGateway kite, DhanGateway dhan, Clock clock,
                    TransactionTemplate tx) {
         this.store = store;
         this.settings = settings;
         this.cipher = cipher;
         this.kite = kite;
+        this.dhan = dhan;
         this.clock = clock;
         this.tx = tx;
     }
 
     Login login() {
         requireIssuer();
+        if (settings.dhan()) return dhanLogin();
         byte[] nonce = new byte[32];
         random.nextBytes(nonce);
         String correlation = Base64.getUrlEncoder().withoutPadding().encodeToString(nonce);
@@ -61,6 +64,67 @@ final class SessionService {
             store.insertIntent(id, KiteGateway.sha256(correlation), now, expiry);
             return new Login(id, expiry, kite.loginUrl(correlation));
         });
+    }
+
+    // Dhan supplies tokenId without our own redirect state. Only an authenticated
+    // operator can pair it with the issued attempt. Never exchange on a browser GET.
+    private Login dhanLogin() {
+        var id = UUID.randomUUID();
+        var original = tx.execute(ignored -> {
+            var scope = store.lock();
+            requireReady(scope);
+            var now = clock.instant();
+            store.expireOpenIntents(now);
+            if (store.openIntentExists()) throw conflict("LOGIN_ALREADY_OPEN");
+            store.insertIntent(id, correlation(id), now, now.plus(settings.intentLifetime()));
+            if (!settings.manualDhan()) store.gate(Gate.EXCHANGING, id, now.plus(settings.operationTimeout()));
+            return store.attempt(id);
+        });
+        if (settings.manualDhan()) return new Login(id, original.expiresAt(), null);
+        try {
+            String url = dhan.authorize();
+            return tx.execute(ignored -> {
+                var scope = store.lock();
+                if (!ownsOperation(scope, Gate.EXCHANGING, id) || !clock.instant().isBefore(scope.deadline()))
+                    throw conflict("CONSENT_UNAVAILABLE");
+                store.gate(Gate.READY, null, null);
+                return new Login(id, original.expiresAt(), url);
+            });
+        } catch (KiteGateway.BrokerFailure failure) {
+            finishExchange(original, failure.failure == KiteGateway.Failure.UNVERIFIABLE
+                    ? Outcome.EXCHANGE_UNKNOWN : Outcome.BROKER_REJECTED, null);
+            throw conflict("CONSENT_UNAVAILABLE");
+        }
+    }
+
+    private static String correlation(UUID id) { return KiteGateway.sha256("DHAN/" + id); }
+
+    Attempt dhanExchange(UUID id, String tokenId, String supplied, Instant expiresAt) {
+        requireIssuer();
+        boolean manual = settings.manualDhan();
+        if (!settings.dhan() || id == null || (manual
+                ? tokenId != null || !DhanGateway.validToken(supplied) || expiresAt == null
+                : supplied != null || expiresAt != null || tokenId == null
+                        || !tokenId.matches("[A-Za-z0-9._~-]{1,2048}")))
+            throw badRequest("INVALID_DHAN_HANDOFF");
+        var fingerprint = KiteGateway.sha256(manual ? supplied : tokenId);
+        var claim = tx.execute(ignored -> claimExchange(correlation(id), fingerprint));
+        if (!claim.claimed()) return claim.intent().result();
+        try {
+            var grant = manual ? new DhanGateway.Grant(supplied, expiresAt) : dhan.consume(tokenId);
+            if (grant != null && !clock.instant().plus(settings.expiryMargin()).isBefore(grant.expiry()))
+                return finishExchange(claim.intent(), Outcome.EXPIRED, null);
+            if (grant != null) grant = dhan.validate(grant);
+            if (grant == null) return finishExchange(claim.intent(), Outcome.IDENTITY_MISMATCH, null);
+            return finishExchange(claim.intent(), Outcome.COMMITTED, new Issued(grant.token(), grant.expiry()));
+        } catch (KiteGateway.BrokerFailure failure) {
+            return finishExchange(claim.intent(), failure.failure == KiteGateway.Failure.UNVERIFIABLE
+                    ? Outcome.EXCHANGE_UNKNOWN : Outcome.BROKER_REJECTED, null);
+        }
+    }
+
+    private record Issued(String token, Instant expiry) {
+        @Override public String toString() { return "Issued[redacted]"; }
     }
 
     Attempt callback(String correlation, String requestToken, String status, String action) {
@@ -89,7 +153,8 @@ final class SessionService {
 
         boolean identityVerified = settings.apiKey().equals(exchange.apiKey())
                 && settings.scope().account().equals(exchange.account()) && "ZERODHA".equals(exchange.broker());
-        return finishExchange(claim.intent(), identityVerified ? Outcome.COMMITTED : Outcome.IDENTITY_MISMATCH, exchange);
+        return finishExchange(claim.intent(), identityVerified ? Outcome.COMMITTED : Outcome.IDENTITY_MISMATCH,
+                new Issued(exchange.token(), kiteExpiry(claim.intent().createdAt())));
     }
 
     private record Claim(Intent intent, boolean claimed) {}
@@ -117,28 +182,29 @@ final class SessionService {
         return new Claim(intent, true);
     }
 
-    private Attempt finishExchange(Intent intent, Outcome result, KiteGateway.Exchange exchange) {
+    private Attempt finishExchange(Intent intent, Outcome result, Issued exchange) {
         try {
             return tx.execute(ignored -> completeExchange(intent, result, exchange));
         } catch (DataAccessException | TransactionException failure) {
             // The upstream result and the DB commit are separate observations. Preserve a committed result if present.
-            log.warn("Storage failed after Kite exchange attempt {}", intent.id());
+            log.warn("Storage failed after broker exchange attempt {}", intent.id());
             return tx.execute(ignored -> completeExchange(intent, Outcome.EXCHANGE_UNKNOWN, null));
         }
     }
 
-    private Attempt completeExchange(Intent intent, Outcome requested, KiteGateway.Exchange exchange) {
+    private Attempt completeExchange(Intent intent, Outcome requested, Issued exchange) {
         var scope = store.lock();
         if (!ownsOperation(scope, Gate.EXCHANGING, intent.id())) {
             return store.attempt(intent.id()).result();
         }
         Instant now = clock.instant();
         Outcome result = now.isBefore(scope.deadline()) ? requested : Outcome.EXCHANGE_UNKNOWN;
+        if (result == Outcome.COMMITTED && settings.dhan()
+                && !now.plus(settings.expiryMargin()).isBefore(exchange.expiry())) result = Outcome.EXPIRED;
         if (result == Outcome.COMMITTED) {
             long generation = scope.generation() + 1;
             UUID sessionId = UUID.randomUUID();
-            // The browser may have authenticated before midnight. The intent start gives a conservative bound.
-            Instant expiry = kiteExpiry(intent.createdAt());
+            Instant expiry = exchange.expiry();
             byte[] encrypted = cipher.seal(exchange.token(), generation, sessionId);
             store.closeSession(scope.generation(), State.SUPERSEDED, now);
             store.insertSession(generation, sessionId, encrypted, now, expiry);
@@ -219,6 +285,7 @@ final class SessionService {
 
     RevocationResult revoke(long generation, boolean remote) {
         requireIssuer();
+        if (remote && settings.dhan()) throw badRequest("BROKER_REVOCATION_UNSUPPORTED");
         var snapshot = tx.execute(ignored -> {
             var scope = store.lock();
             requireReady(scope);
@@ -321,8 +388,13 @@ final class SessionService {
         }
         State result;
         try {
-            result = kite.profileMatches(cipher.open(row.ciphertext(), row.generation(), row.id()))
-                    ? State.ACTIVE : State.INVALID;
+            var token = cipher.open(row.ciphertext(), row.generation(), row.id());
+            if (settings.dhan()) {
+                var profile = dhan.validate(new DhanGateway.Grant(token, row.expiresAt()));
+                result = profile != null && !profile.expiry().isBefore(row.expiresAt()) ? State.ACTIVE : State.INVALID;
+            } else {
+                result = kite.profileMatches(token) ? State.ACTIVE : State.INVALID;
+            }
         } catch (KiteGateway.BrokerFailure failure) {
             result = failure.failure == KiteGateway.Failure.TOKEN_REJECTED ? State.INVALID : State.DEGRADED;
         } catch (TokenCipher.CorruptToken failure) {

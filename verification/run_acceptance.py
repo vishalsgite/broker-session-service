@@ -87,13 +87,35 @@ def consumers(out):
     assert len({peer["id"] for peer in peers}) == 2 and len({peer["brokerGeneration"] for peer in peers}) == 1
     record(out, "BSS-02", generation=generation, sameCredential=True, sockets=peers)
 
+def active_minute():
+    # V62 requires an applied snapshot. Wait for a whole, closed minute of the
+    # disposable session after that activation, even when the token is unchanged.
+    window = mbdc_sql(f"""
+        WITH period AS (SELECT date_trunc('minute',now()) AS stop)
+        SELECT to_char((stop - interval '1 minute') AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+               to_char(stop AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"')
+        FROM kite_contract_vintage, period
+        WHERE instrument_token={TOKEN} AND trading_symbol='TESTEQ'
+          AND valid_from <= stop - interval '1 minute' AND available_at <= now()
+          AND valid_to IS NULL""")
+    if window:
+        assert len(window.splitlines()) == 1
+        return window.split("|")
+
+
 def data_and_restart(out):
     generation = owner()['generation']
     wait_for('both consumers before data verification', lambda: consumers_ready(generation))
     canonical = wait_for("fixture equity mapping", lambda: mbdc_sql(
         f"SELECT canonical_instrument_id FROM provider_instrument_mappings WHERE provider='KITE' "
-        f"AND provider_instrument_id='{TOKEN}' AND mapping_status='ACTIVE'"))
+        f"AND provider_instrument_id='{TOKEN}' AND mapping_status='ACTIVE'"), 600)
+    current = bool(mbdc_sql("SELECT to_regclass('kite_contract_vintage')"))
+    if current:
+        wait_for("applied fixture master", lambda: mbdc_sql(
+            f"SELECT activation FROM kite_contract_vintage WHERE instrument_token={TOKEN} AND valid_to IS NULL"), 600)
     sql("mbdc-db", "mbdc_fixture", (FILES / "seed-mbdc.sql").read_text(), input_sql=True)
+    start, stop = (wait_for("closed mapped minute", active_minute, 150) if current
+                   else ("2026-12-17T03:45:00Z", "2026-12-17T03:46:00Z"))
     s1("/subscriptions/manual", method="POST", code=202,
        data=[{"instrumentToken": TOKEN, "tradingSymbol": "TESTEQ", "exchange": "NSE", "mode": "LTP"}])
     s1_peer = wait_for("MBDC synthetic equity subscription", lambda: socket_for(TOKEN))
@@ -117,8 +139,8 @@ def data_and_restart(out):
 
     historic = count("historical")
     job = s1("/historical/backfill", method="POST", code=(200, 202),
-             data={"instrumentToken": TOKEN, "tradingSymbol": "TESTEQ", "fromTimestamp": "2026-12-17T03:45:00Z",
-                   "toTimestamp": "2026-12-17T03:46:00Z", "timeFrame": "ONE_MINUTE", "isDerivative": False})
+             data={"instrumentToken": TOKEN, "tradingSymbol": "TESTEQ", "fromTimestamp": start,
+                   "toTimestamp": stop, "timeFrame": "ONE_MINUTE", "isDerivative": False})
     wait_for("authorized historical wire call", lambda: count("historical") > historic)
     history = [item for item in mock_state()["events"] if item["event"] == "historical"][-1]
     assert history["brokerGeneration"] == s1_peer["brokerGeneration"]

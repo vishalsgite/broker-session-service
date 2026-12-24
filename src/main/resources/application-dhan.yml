@@ -1,0 +1,11 @@
+# A separate instance and schema. MANUAL is the binding for owner-supplied web tokens.
+bss:
+  scope:
+    provider: DHAN
+    account: ${BSS_DHAN_CLIENT_ID}
+  api-key: ${BSS_DHAN_APP_ID:MANUAL}
+  api-secret: ${BSS_DHAN_APP_SECRET:}
+  api-base: https://api.dhan.co
+  broker-login: https://auth.dhan.co
+  dhan-expiry-zone: ${BSS_DHAN_EXPIRY_ZONE:}
+  connection-ceiling: ${BSS_CONNECTION_CEILING:1}

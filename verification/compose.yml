@@ -99,6 +99,12 @@ services:
   mbdc:
     image: mbdc:bss01-fixture
     environment: &mbdc
+      # Keep the synthetic manual subscription stable during the unsubscribe check.
+      SPRING_APPLICATION_JSON: >-
+        {"marketdata":{"subscription":{"reconciliation-interval-ms":900000,
+        "selection":{"mode":"ADAPTIVE","universe":{"underlyings":["NIFTY"],
+        "benchmark-symbols":["NIFTY 50","INDIA VIX"]}}},
+        "historical":{"options":{"underlyings":["NIFTY"]}}}}
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65 -XX:ActiveProcessorCount=3
       LOG_FILE_DIRECTORY: /tmp/mbdc-logs
       MARKETDATA_PERSISTENCE_FALLBACK_SPOOL_DIR: /tmp/tick-spool

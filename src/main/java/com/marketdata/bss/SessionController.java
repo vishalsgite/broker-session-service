@@ -33,14 +33,28 @@ final class SessionController {
         this.sessions = sessions;
     }
 
-    @GetMapping("/owner/v1/kite/status")
+    @GetMapping({"/owner/v1/kite/status", "/owner/v1/dhan/status"})
     Metadata ownerStatus() {
         return sessions.status();
     }
 
-    @PostMapping("/owner/v1/kite/login")
+    @PostMapping({"/owner/v1/kite/login", "/owner/v1/dhan/login"})
     Login login() {
         return sessions.login();
+    }
+
+    record DhanHandoff(UUID attemptId, String tokenId, String accessToken, java.time.Instant expiresAt) {
+        @Override public String toString() { return "DhanHandoff[redacted]"; }
+    }
+
+    @PostMapping("/owner/v1/dhan/exchange")
+    Attempt exchange(@RequestBody DhanHandoff body) {
+        return sessions.dhanExchange(required(body.attemptId()), body.tokenId(), body.accessToken(), body.expiresAt());
+    }
+
+    @GetMapping("/callback/v1/dhan")
+    Map<String,String> handoff() {
+        return Map.of("action", "Complete the pending attempt through the authenticated operator channel.");
     }
 
     @GetMapping("/callback/v1/kite")
@@ -64,7 +78,7 @@ final class SessionController {
     record SocketFence(String consumerId, UUID instanceId) {}
     record Recheck(long generation) {}
 
-    @PostMapping("/owner/v1/kite/revoke")
+    @PostMapping({"/owner/v1/kite/revoke", "/owner/v1/dhan/revoke"})
     RevocationResult revoke(@RequestBody RevokeCommand command) {
         if (command.generation() < 1 || command.mode() == null) {
             throw BssProblem.badRequest("INVALID_REVOCATION");
@@ -72,18 +86,18 @@ final class SessionController {
         return sessions.revoke(command.generation(), command.mode() == RevokeMode.BROKER);
     }
 
-    @PostMapping("/owner/v1/kite/recover")
+    @PostMapping({"/owner/v1/kite/recover", "/owner/v1/dhan/recover"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void recover(@RequestBody Operation operation) {
         sessions.recover(required(operation.operationId()));
     }
 
-    @GetMapping("/owner/v1/kite/socket-owners")
+    @GetMapping({"/owner/v1/kite/socket-owners", "/owner/v1/dhan/socket-owners"})
     List<Allocation> socketOwners() {
         return sessions.allocations();
     }
 
-    @PostMapping("/owner/v1/kite/socket-owner/fence")
+    @PostMapping({"/owner/v1/kite/socket-owner/fence", "/owner/v1/dhan/socket-owner/fence"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void fenceSocketOwner(@RequestBody SocketFence command) {
         if (!BrokerSettings.identifier(command.consumerId())) {
@@ -92,28 +106,28 @@ final class SessionController {
         sessions.releaseSockets(command.consumerId(), required(command.instanceId()));
     }
 
-    @GetMapping("/internal/v1/kite/status")
+    @GetMapping({"/internal/v1/kite/status", "/internal/v1/dhan/status"})
     ConsumerStatus status(Principal consumer) {
         return sessions.consumerStatus(consumer.getName());
     }
 
-    @GetMapping("/internal/v1/kite/credentials")
+    @GetMapping({"/internal/v1/kite/credentials", "/internal/v1/dhan/credentials"})
     Credentials credentials(Principal consumer, @RequestParam long generation) {
         return sessions.credentials(consumer.getName(), generation);
     }
 
-    @PostMapping("/internal/v1/kite/socket-owner")
+    @PostMapping({"/internal/v1/kite/socket-owner", "/internal/v1/dhan/socket-owner"})
     Allocation claimSockets(Principal consumer, @RequestBody SocketOwner command) {
         return sessions.claimSockets(consumer.getName(), required(command.instanceId()));
     }
 
-    @PostMapping("/internal/v1/kite/socket-owner/release")
+    @PostMapping({"/internal/v1/kite/socket-owner/release", "/internal/v1/dhan/socket-owner/release"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void releaseSockets(Principal consumer, @RequestBody SocketOwner command) {
         sessions.releaseSockets(consumer.getName(), required(command.instanceId()));
     }
 
-    @PostMapping("/internal/v1/kite/recheck")
+    @PostMapping({"/internal/v1/kite/recheck", "/internal/v1/dhan/recheck"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void recheck(@RequestBody Recheck command) {
         if (command.generation() < 1) {

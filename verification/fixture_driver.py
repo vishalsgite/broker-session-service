@@ -30,7 +30,9 @@ def compose(*args, issuer=None, stdin=None, timeout=120):
     if issuer is not None:
         env["BSS_FIXTURE_ISSUER"] = "true" if issuer else "false"
     command = ["docker", "compose", "--env-file", "verification/fixture.env", "-f", "verification/compose.yml"]
-    if env.get("BSS_RECOVERY_FIXTURE") == "1":
+    if env.get("BSS_UPGRADE_FIXTURE") == "1":
+        command += ["--project-name", "bss09-fixture", "-f", "verification/compose-upgrade.yml"]
+    elif env.get("BSS_RECOVERY_FIXTURE") == "1":
         command += ["--project-name", "bss01r-fixture", "-f", "verification/compose-recovery.yml"]
     result = subprocess.run([*command, "--profile", "legacy", *args],
                             cwd=ROOT, env=env, input=stdin, text=True, capture_output=True, timeout=timeout)
@@ -161,7 +163,19 @@ def fence_s1_gateway():
     assert stopped("mbdc")
     owner_id = mbdc_sql("SELECT owner_id FROM live_gateway_ownership WHERE singleton")
     if owner_id:
-        mbdc_sql(f"DELETE FROM live_gateway_ownership WHERE singleton AND owner_id = '{owner_id}'")
+        if mbdc_sql("SELECT to_regclass('gateway_execution')"):
+            # Only this stopped disposable container has access to its mock socket.
+            # Record the fence without certifying coverage or retiring prior evidence.
+            mbdc_sql(f"""
+                WITH fenced AS (
+                    UPDATE gateway_execution SET fenced_at=clock_timestamp(), fence_receipt=gen_random_uuid()
+                    WHERE owner_id='{owner_id}' AND fenced_at IS NULL RETURNING generation,owner_id
+                )
+                DELETE FROM live_gateway_ownership c USING fenced f
+                WHERE c.singleton AND c.owner_id=f.owner_id AND c.generation=f.generation""")
+            assert not mbdc_sql("SELECT owner_id FROM live_gateway_ownership WHERE singleton")
+        else:
+            mbdc_sql(f"DELETE FROM live_gateway_ownership WHERE singleton AND owner_id = '{owner_id}'")
 
 
 def record(path, check, **details):

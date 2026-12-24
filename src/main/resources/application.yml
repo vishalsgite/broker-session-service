@@ -72,9 +72,6 @@ bss:
     mbdc:
       token: ${BSS_MBDC_TOKEN}
       slots: ${BSS_MBDC_SLOTS:1}
-    sentinel:
-      token: ${BSS_SENTINEL_TOKEN}
-      slots: ${BSS_SENTINEL_SLOTS:1}
     mbdc-history:
       token: ${BSS_MBDC_HISTORY_TOKEN}
       slots: 0
@@ -83,3 +80,11 @@ logging:
     org.springframework.web: INFO
     org.springframework.security: INFO
     org.springframework.jdbc.core: INFO
+
+---
+spring.config.activate.on-profile: "!dhan"
+bss:
+  consumers:
+    sentinel:
+      token: ${BSS_SENTINEL_TOKEN}
+      slots: ${BSS_SENTINEL_SLOTS:1}

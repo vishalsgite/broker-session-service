@@ -25,6 +25,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 class SessionSecurity {
     @Bean
     SecurityFilterChain brokerSecurityFilterChain(HttpSecurity http, BrokerSettings settings) throws Exception {
+        String provider = settings.dhan() ? "dhan" : "kite";
+        String internal = "/internal/v1/" + provider;
+        String owner = "/owner/v1/" + provider;
         return http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(AbstractHttpConfigurer::disable)
@@ -35,15 +38,15 @@ class SessionSecurity {
                 .addFilterBefore(new BearerFilter(settings), AnonymousAuthenticationFilter.class)
                 .authorizeHttpRequests(access -> access
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/liveness",
-                                "/actuator/health/readiness", "/callback/v1/kite").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/internal/v1/kite/status", "/internal/v1/kite/credentials")
+                                "/actuator/health/readiness", "/callback/v1/" + provider).permitAll()
+                        .requestMatchers(HttpMethod.GET, internal + "/status", internal + "/credentials")
                             .hasRole("CONSUMER")
-                        .requestMatchers(HttpMethod.POST, "/internal/v1/kite/socket-owner",
-                                "/internal/v1/kite/socket-owner/release", "/internal/v1/kite/recheck").hasRole("CONSUMER")
-                        .requestMatchers(HttpMethod.GET, "/actuator/health/session", "/owner/v1/kite/status",
-                                "/owner/v1/kite/socket-owners").hasRole("OWNER")
-                        .requestMatchers(HttpMethod.POST, "/owner/v1/kite/login", "/owner/v1/kite/revoke",
-                                "/owner/v1/kite/recover", "/owner/v1/kite/socket-owner/fence").hasRole("OWNER")
+                        .requestMatchers(HttpMethod.POST, internal + "/socket-owner",
+                                internal + "/socket-owner/release", internal + "/recheck").hasRole("CONSUMER")
+                        .requestMatchers(HttpMethod.GET, "/actuator/health/session", owner + "/status",
+                                owner + "/socket-owners").hasRole("OWNER")
+                        .requestMatchers(HttpMethod.POST, owner + "/login", owner + "/revoke",
+                                owner + "/recover", owner + "/socket-owner/fence", owner + "/exchange").hasRole("OWNER")
                         .anyRequest().denyAll())
                 .build();
     }
