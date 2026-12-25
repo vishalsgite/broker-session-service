@@ -1,5 +1,7 @@
 # Operations
 
+The original instructions below apply to Kite. See the [Dhan section](#dhan-operation) for its provider-specific requirements.
+
 ## Start
 
 Prepare the BSS schema, application role, TLS material and settings from [configuration](CONFIGURATION.md). The defaults start with issuance fenced. Run from the BSS checkout against the intended database and network.
@@ -87,3 +89,11 @@ docker compose -p <s1-project> -f <prior-release-compose> --env-file <prior-rele
 ```
 
 The disposable rehearsal uses real packaged artifacts and a mock broker inside the fixture network. [Verification](VERIFICATION.md)
+
+## Dhan operation
+
+Fence previous acquisition and any prior issuer. Verify TLS, scope, slot approvals and credential redaction before enabling the authorized issuer. Follow [Dhan v1](API.md#dhan-v1). Enter all challenges yourself. Copy the returned tokenId privately into the authenticated operator channel. Suppress callback queries, header and body logging at every hop. In MANUAL mode use the original deadline supplied to the operator. The profile must confirm the expected client and any reported app identity. A provider deadline can shorten the grant. An unavailable profile during initial exchange cannot issue a credential.
+
+Replace by a fresh owner attempt before the safety margin. BSS performs no automatic renewal. On ambiguous exchange, stop issuance, reconcile at the provider, fence affected consumers and use the existing owner recovery procedure. Only release a stuck claim after positively fencing the old process and broker sockets. Restore the previous deployment only after withdrawing and fencing Dhan. Preserve the schema and audit history. The default Kite deployment can continue independently.
+
+Primary references checked 2026-12-25 IST include [generate consent](https://docs.dhanhq.co/api/v2/authentication/api-key-generate-consent), [browser handoff](https://docs.dhanhq.co/api/v2/authentication/api-key-browser-login), [consume](https://docs.dhanhq.co/api/v2/authentication/api-key-consume-consent), [SDK profile and app headers](https://github.com/dhan-oss/DhanHQ-py/blob/main/src/dhanhq/auth.py) and [renewal limited to active Dhan Web tokens](https://docs.dhanhq.co/api/v2/authentication/renew-token). Confirm the actual account's consent, profile fields, validity format, time zone and entitlements in a separately authorized test. No individual API logout guarantee was established.

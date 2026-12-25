@@ -1,5 +1,7 @@
 # Configuration and secret ownership
 
+The original instructions below apply to Kite. See the [Dhan section](#dhan-deployment) for its provider-specific requirements.
+
 Use Java 21 and PostgreSQL 16. Provision a separate database or schema with its own role. BSS runs Flyway against the configured schema. Start replicas with identical scope and allocation settings.
 
 ```sql
@@ -32,3 +34,32 @@ Use `.env.example` as the production template. Generate independent bearers from
 S1 reads `BSS_URL`, `BSS_CONSUMER`, `BSS_CONSUMER_TOKEN`, `BSS_PLATFORM_OWNER`, `BSS_KITE_ACCOUNT`, `BSS_APPLICATION` and `KITE_API_KEY`. Set `KITE_WS_CONNECTIONS` within its BSS allocation. Historical-only workers use `BSS_CONSUMER=mbdc-history` and the historical credential. S1's market-data REST management bearer retains its existing separate purpose.
 
 For local development use `verification/compose.yml`, `verification/fixture.env` and the `fixture` Spring profile. The profile permits HTTP between specifically named fixture services on a no-egress Docker network. The separate forwarding service publishes fixture ports to loopback. See [verification](VERIFICATION.md).
+
+## Dhan deployment
+
+Deploy the same jar behind a distinct TLS origin with a new database role and empty dedicated schema. Keep the existing Kite instance and credentials unchanged. Use the common database, TLS and validation settings above, with separate secret material. Example names for the Dhan instance follow.
+
+```properties
+SPRING_PROFILES_ACTIVE=dhan
+BSS_PLATFORM_OWNER=<owner>
+BSS_APPLICATION=<dhan-binding>
+BSS_DHAN_CLIENT_ID=<numeric-client>
+BSS_DHAN_APP_ID=MANUAL
+BSS_DHAN_EXPIRY_ZONE=<confirmed-IANA-zone-if-no-offset>
+BSS_PUBLIC_BASE=https://<dhan-session-host>
+BSS_JDBC_URL=jdbc:postgresql://<host>/<database>
+BSS_DB_SCHEMA=<dedicated_schema>
+BSS_DB_USER=<dedicated-role>
+BSS_DB_PASSWORD=<secret>
+BSS_TLS_KEYSTORE=file:/run/secrets/<keystore>.p12
+BSS_TLS_PASSWORD=<secret>
+BSS_ENCRYPTION_KEY=<separate-base64-key>
+BSS_OWNER_TOKEN=<owner-bearer>
+BSS_MBDC_TOKEN=<gateway-bearer>
+BSS_MBDC_HISTORY_TOKEN=<history-bearer>
+BSS_CONNECTION_CEILING=<approved-shared-ceiling>
+BSS_MBDC_SLOTS=<approved-gateway-allocation>
+BSS_ISSUER_ENABLED=false
+```
+
+For individual API consent replace MANUAL with the public app ID and supply `BSS_DHAN_APP_SECRET` only here. Register the exact HTTPS callback ending in `/callback/v1/dhan`. Leave that secret unset for MANUAL. Unzoned provider expiry requires explicit zone confirmation. Set the operation timeout longer than two request timeouts. No Sentinel allocation applies to Dhan. The shared Dhan ceiling defaults to one and cannot exceed five. Reserve enough sockets for the approved roster before initializing the schema. Changing identity or allocation needs a fenced migration. Use distinct service bearers across deployments and never use the fixture profile outside a disposable test.

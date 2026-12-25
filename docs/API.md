@@ -1,5 +1,7 @@
 # BSS v1 API
 
+The original instructions below apply to Kite. See the [Dhan section](#dhan-v1) for its provider-specific requirements.
+
 The API uses JSON over HTTPS. All replies carry `Cache-Control: no-store`. Authenticate with `Authorization: Bearer <credential>`. Owner credentials and each consumer credential are provisioned separately. BSS resolves the consumer identity from the credential. Every consumer is bound to the configured scope. Credentials from a redeployed service need the same account, application and public Kite API-key binding.
 
 | Method and path | Identity | Effect |
@@ -64,3 +66,20 @@ The broker-free Sentinel fixture demonstrates a second process consuming the sam
 - Use the service's own authorized NIFTY 50 constituent cash-equity scope, reference mapping, subscriptions and reconnect policy. Limit broker egress to market-data operations because Kite's shared token carries its broker-side capability. Keep the TOTP, API secret, token exchange and operator routes within the owner-controlled BSS workflow.
 
 The BSS-01L live sample allocated one slot to S1 and zero to Sentinel. Sentinel's live scope, connection budget and end-to-end deployment require a separate owner-approved acceptance. [Configuration](CONFIGURATION.md) · [Socket recovery](OPERATIONS.md#socket-recovery)
+
+## Dhan v1
+
+On the Dhan deployment use the corresponding `/owner/v1/dhan` and `/internal/v1/dhan` routes. Kite routes are denied. The consumer status and credentials envelopes keep the existing schema with provider DHAN and an application identifier or MANUAL in `apiKey`. Only mbdc and mbdc-history are provisioned. The latter has zero sockets. Owner and consumer authentication use separate bearers.
+
+1. The owner sends `POST /owner/v1/dhan/login` and retains `attemptId` and the deadline. For API consent the response also contains the private login URL. The browser returns to `GET /callback/v1/dhan`, an informational endpoint with no credential effect.
+2. The authenticated owner sends `POST /owner/v1/dhan/exchange` over TLS, with exactly one of these JSON shapes.
+
+```json
+{"attemptId":"<pending-uuid>","tokenId":"<returned-once>"}
+```
+
+```json
+{"attemptId":"<pending-uuid>","accessToken":"<owner-provisioned>","expiresAt":"<original-expiry-in-UTC>"}
+```
+
+3. Only COMMITTED followed by usable, matching status permits consumption. Identical exchange retries return the recorded attempt. Ambiguity blocks issuance until external reconciliation and authenticated recovery with the operation ID. `POST /owner/v1/dhan/revoke` accepts LOCAL, and rejects BROKER with HTTP 400. Treat local withdrawal as loss of permission in BSS. The broker token may still exist.
