@@ -52,6 +52,8 @@ A credential response contains `status` with the same structure, `apiKey` with t
 
 ## Reconciliation
 
+Concurrent recheck hints for the same generation share the central validation and its deadline. A hint alone does not extend a grant.
+
 Poll at startup and on a bounded interval. Ignore lower revisions and generations. Clear the current credential immediately on an authoritative withholding or terminal state, an authorization or binding failure, or a typed rejection of the generation in use. Fetch an exact generation again when the metadata changes. A consumer may use a cached authorized credential while both its last authorized contact and last verification are within configured bounds and the hard expiry and server deadline are in the future. A disconnected consumer learns an external revocation on its next successful reconciliation.
 
 A broker logout can return `BROKER_REVOKED`, `ALREADY_INVALID`, `BROKER_REJECTED` or `REVOKE_UNKNOWN`. A local withdrawal returns `LOCAL_WITHDRAWN` and makes no broker logout request. Broker logout invalidates the shared API session. Kite's official web and mobile sessions have their own logout controls. [Kite logout](https://kite.trade/docs/connect/v3/user/#logout)

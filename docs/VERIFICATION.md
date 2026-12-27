@@ -2,6 +2,31 @@
 
 The packaged fixture runs Java BSS, Java MBDC, a separate Sentinel contract process, a controllable mock and disposable PostgreSQL, TimescaleDB, Kafka and Redis. The fixture broker and applications share an internal Docker network. Only a separate forwarding process binds loopback ports. The mock records rejected unexpected operations and the test fails on any prohibited route or WebSocket action. All sessions, control messages, instruments and market data in this test are synthetic.
 
+## Phase 10A offline qualification
+
+See [scope, observations and limits](verification/VYT-E2E-10A/README.md). Use a clean, isolated Java 21 shell, Python with assertions enabled, local Docker, cached test images and synthetic configuration. Leave normal deployment variables unset. Keep `JAVA_HOME` and `keytool` on the Java 21 installation. Use a new evidence directory per attempt.
+
+After the main `mvn -o -B clean verify` in BSS, run these supplemental groups from the BSS root. Each group uses a private temporary directory, generated credentials, loopback TLS, one disposable PostgreSQL instance and fresh scopes. The controlled Java clock is in test classes only. It does not change system time or ship in the executable jar.
+
+```powershell
+$run = Join-Path $env:TEMP ("bss-check-" + [Guid]::NewGuid())
+foreach ($stage in @('startup','kite','dhan','time','ops','rev','burst','handover','noack')) {
+    python -B verification/run_sessions.py "$run/$stage" $stage
+    if ($LASTEXITCODE -ne 0) { throw "BSS fixture failed in $stage" }
+}
+```
+
+Repeat the packaged upgrade, cutover and recovery procedures below against clean, dedicated projects. The recovery exercise now continues through database, Redis, Kafka and application restarts. A stopped process with an unresolved socket claim requires explicit fencing after peer closure. Use a Docker Compose version supporting `start --wait`.
+
+After the MBDC verification has generated classes, test classes and Surefire reports, run the focused cross-service fixtures. Use a trusted local MBDC checkout and dependency cache. The driver reads the tested classpath and compiles only its own helpers into temporary storage. The cache scenario additionally requires a locally available Redis image.
+
+```powershell
+python -B verification/run_cross.py ../Market-Broker-Data-Cluster "$run/cross" cache tie capacity rates roles shift
+if ($LASTEXITCODE -ne 0) { throw "BSS and MBDC fixture failed" }
+```
+
+These probes launch the packaged BSS with MBDC components and synthetic peers. The complete application startup, migration, rollback and restart evidence comes from the separate Compose drivers.
+
 ## Prepare artifacts
 
 Build the reviewed legacy S1 release from `136c1f8137abed3a53a4a896a983cac57a8e9db9` in a separate checkout or source archive. This artifact exercises route availability and process fencing. Its login URL is read locally during the fixture. No legacy broker callback is invoked in the final procedure.

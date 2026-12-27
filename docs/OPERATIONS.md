@@ -45,6 +45,8 @@ Transport faults, rate limiting and upstream 5xx may give `DEGRADED`. Inspect `v
 
 ## Unknown exchange or logout
 
+A Kite response with duplicate JSON members or trailing content cannot establish a successful operation, even when its HTTP status indicates success. Treat an ambiguous exchange or logout as an unknown outcome.
+
 Inspect the operation UUID in owner status. An upstream effect may have happened even if its response was lost. BSS withdraws the prior credential and blocks issuance pending acknowledgement. Wait for the bounded outbound attempt to finish and physically stop or fence any suspended issuer replica that could still execute it. The owner can inspect or end the broker session through official manual controls if required. Once the old attempt is externally fenced, submit `POST /owner/v1/kite/recover` with its UUID. Start a fresh attempt. Replaying the old callback returns its recorded outcome.
 
 ## Withdrawal and logout
