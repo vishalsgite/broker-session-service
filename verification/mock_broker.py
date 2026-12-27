@@ -384,8 +384,17 @@ class Broker(http.server.BaseHTTPRequestHandler):
         if recovery:
             for quote in data.get("quotes", []):
                 token, price, label = quote["instrument"], quote["price"], quote["label"]
-                event("quote_offered", quote=label, instrument=token, price=price)
-                packet = struct.pack("!HHII", 1, 8, token, price)
+                now_ns = time.time_ns()
+                if quote.get("indexClock"):
+                    # Synthetic index FULL, one signed change and one whole-second exchange time.
+                    second = now_ns // 1_000_000_000
+                    packet = struct.pack("!HHIIIIIIiI", 1, 32, token, price, 12600, 11800,
+                                         12200, 12450, price - 12450, second)
+                    event("quote_offered", quote=label, instrument=token, price=price,
+                          exchangeSeconds=second, offeredNs=now_ns)
+                else:
+                    event("quote_offered", quote=label, instrument=token, price=price)
+                    packet = struct.pack("!HHII", 1, 8, token, price)
                 for peer in peers:
                     if token in peer.tokens:
                         try:

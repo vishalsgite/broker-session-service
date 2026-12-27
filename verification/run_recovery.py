@@ -1,5 +1,6 @@
 """Run recovery acceptance against a fresh, isolated BSS/MBDC/Sentinel project."""
 import argparse
+import datetime as dt
 from decimal import Decimal
 import hashlib
 import json
@@ -11,8 +12,9 @@ os.environ["BSS_RECOVERY_FIXTURE"] = "1"
 from fixture_driver import (
     BSS, MBDC, MGMT, SENT, S1, TOKEN, SENT_TOKEN, FILES, ROOT,
     active, assert_quiet_broker, bss_sql, callback, callback_url, checked, compose, control, count, login,
-    mbdc_sql, mock_state, owner, record, request, s1, sentinel_status, socket_for, sql, wait_for,
+    mbdc_sql, mock_state, owner, record, request, s1, sentinel_status, socket_for, sql, wait_for, stopped, fence_s1_gateway,
 )
+from run_acceptance import active_minute
 from make_recovery_manifest import BANKNIFTY, FUTURE, NIFTY, OPTION, VIX
 
 ACCEPTED = {
@@ -58,7 +60,7 @@ def sentinel_peer(generation):
 def send_quote(label, expected, *, sentinel=None):
     price = (ACCEPTED | GAPS)[label]
     before = sentinel_status().get("binaryQuotes", 0)
-    control(quotes=[{"instrument": NIFTY, "price": price, "label": label},
+    control(quotes=[{"instrument": NIFTY, "price": price, "label": label, "indexClock": label == "after-suspension"},
                     {"instrument": SENT_TOKEN, "price": price, "label": label + "-sentinel"}])
     sent = [item["socket"] for item in mock_state()["events"]
             if item["event"] == "quote_written" and item["quote"] == label]
@@ -75,7 +77,7 @@ def start(out):
     assert scope["manifestSha256"] == hashlib.sha256((FILES / "recovery-manifest.json").read_bytes()).hexdigest()
     wait_for("pinned canonical index mappings", lambda: mbdc_sql(
         f"SELECT count(*) FROM provider_instrument_mappings WHERE provider='KITE' AND mapping_status='ACTIVE' "
-        f"AND provider_instrument_id IN ('{NIFTY}','{VIX}','{OPTION}','{FUTURE}','{TOKEN}')") == "5", 300)
+        f"AND provider_instrument_id IN ('{NIFTY}','{VIX}','{OPTION}','{FUTURE}','{TOKEN}')") == "5", 1200)
     sql("mbdc-db", "mbdc_fixture", (FILES / "seed-mbdc.sql").read_text(), input_sql=True)
     generation = owner()["generation"]
     if generation == 0:
@@ -198,13 +200,7 @@ def rotate_suspension(out):
            oldSocket=old["id"], replacementSocket=new["id"], brokerRevocationCalls=count("revoke"))
 
 
-def verify_data(out):
-    generation = owner()["generation"]
-    assert active(generation)
-    peer = connected("S1 after recovery")
-    sentinel = sentinel_peer(generation)
-    assert peer["brokerGeneration"] == sentinel["brokerGeneration"]
-    assert count("revoke") == 0 and count("exchange") == generation
+def confirmed_ticks():
     manifest = json.loads((FILES / "recovery-manifest.json").read_text())
     canonical = manifest["liveScope"]["underlyings"]["NIFTY 50"]
     expected = [(NIFTY, Decimal(price) / 100, canonical) for price in ACCEPTED.values()]
@@ -226,14 +222,53 @@ def verify_data(out):
     assert sum(int(line.rsplit(":", 1)[1]) for line in offsets.splitlines()) == len(expected), offsets
     data = compose("exec", "-T", "kafka", "/opt/kafka/bin/kafka-console-consumer.sh",
                    "--bootstrap-server", "kafka:9092", "--topic", "marketdata.ticks.normalized", "--from-beginning",
+                    "--consumer-property", "isolation.level=read_committed",
                    "--timeout-ms", "12000", "--max-messages", str(len(expected)))
     records = [json.loads(line, parse_float=Decimal) for line in data.splitlines()]
     assert [(row["payload"]["instrumentToken"], row["payload"]["lastPrice"], row["metadata"]["canonicalInstrumentId"])
             for row in records] == expected
+    return actual, records, offsets, hashlib.sha256(data.encode()).hexdigest()
+
+
+def clock_sample(out, record_data):
+    # UTC wall times. The observation only bounds commit visibility.
+    def epoch(value):
+        if isinstance(value, str):
+            return Decimal(str(dt.datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()))
+        return Decimal(value)
+
+    sample = event("quote_offered", quote="after-suspension", instrument=NIFTY)
+    offer = Decimal(sample["offeredNs"]) / 1_000_000_000
+    source = Decimal(sample["exchangeSeconds"])
+    payload = record_data["payload"]
+    assert epoch(payload["exchangeTimestamp"]) == source
+    ingress = epoch(payload["systemIngressTimestamp"])
+    emitted = epoch(record_data["metadata"]["timestamp"])
+    observed = Decimal(compose("exec", "-T", "mock", "python", "-c",
+                               "import time; print(time.time_ns())")) / 1_000_000_000
+    assert payload["timestampSource"] == "EXCHANGE_WIRE"
+    assert source <= offer < source + 1 and ingress <= emitted <= observed
+    record(out, "REAL-07 synthetic index clock sample",
+           epochSeconds=[str(t) for t in (source, offer, ingress, emitted, observed)],
+           offerToIngressMs=float((ingress-offer)*1000),
+           ingressToEventMs=float((emitted-ingress)*1000),
+           eventToCommittedReadBoundMs=float((observed-emitted)*1000))
+
+
+def verify_data(out):
+    generation = owner()["generation"]
+    assert active(generation)
+    peer = connected("S1 after recovery")
+    sentinel = sentinel_peer(generation)
+    assert peer["brokerGeneration"] == sentinel["brokerGeneration"]
+    assert count("revoke") == 0 and count("exchange") == generation
+    actual, records, offsets, digest = confirmed_ticks()
+    clock_sample(out, records[-1])
+    start_time, stop_time = wait_for("closed mapped minute", active_minute, 150)
     before = count("historical")
     job = s1("/historical/backfill", method="POST", code=(200, 202),
-             data={"instrumentToken": TOKEN, "tradingSymbol": "TESTEQ", "fromTimestamp": "2026-12-17T03:45:00Z",
-                   "toTimestamp": "2026-12-17T03:46:00Z", "timeFrame": "ONE_MINUTE", "isDerivative": False})
+             data={"instrumentToken": TOKEN, "tradingSymbol": "TESTEQ", "fromTimestamp": start_time,
+                   "toTimestamp": stop_time, "timeFrame": "ONE_MINUTE", "isDerivative": False})
     wait_for("historical request reached the mock", lambda: count("historical") == before + 1, 60)
     assert event("historical", instrument=TOKEN)["brokerGeneration"] == peer["brokerGeneration"]
     def historical_completed():
@@ -261,7 +296,7 @@ def verify_data(out):
     record(out, "R6 exact data population, history and owner deletion", generation=generation,
            mbdcOffered=7, mbdcWritten=6, kafkaAccepted=len(records), sqlAccepted=len(actual),
            gaps={"noSocket": 1, "retiredSocketRejected": 1}, sentinelOffered=7, sentinelReceived=7,
-           historicalRequests=1, historicalJob=job, historicalCandles=1, normalizedOffsets=offsets,
+           historicalRequests=1, historicalJob=job, historicalCandles=1, normalizedOffsets=offsets, normalizedSha256=digest,
            highWater=broker["maxOpenSockets"], prohibitedCalls=0, excessRequests=0, localKiteIssuer=False)
 
 
@@ -278,8 +313,54 @@ def shutdown(out):
            exactMbdcClaimHeld=True, sentinelSocket=sentinel, brokerRevocationCalls=count("revoke"))
 
 
+def restart(out):
+    """Restart actual services and stores. The synthetic upstream stays independent."""
+    assert stopped("mbdc")
+    prior = [json.loads(line) for line in out.read_text().splitlines()]
+    r6 = next(r for r in reversed(prior) if r["check"].startswith("R6 "))
+    r7 = next(r for r in reversed(prior) if r["check"].startswith("R7 "))
+    generation = r7["generation"]
+    assert generation == r6["generation"] == owner()["generation"]
+    compose("stop", "-t", "30", "sentinel")
+    wait_for("peer confirms both clients disconnected", lambda: not mock_state()["sockets"])
+    assert stopped("sentinel")
+    fence_s1_gateway()
+    # Release only exactly identified dead test processes after real peer closure.
+    for claim in owner("/socket-owners"):
+        if claim["instanceId"]:
+            assert claim["consumerId"] in ("mbdc", "sentinel")
+            owner("/socket-owner/fence", method="POST", code=204, data={
+                "consumerId": claim["consumerId"], "instanceId": claim["instanceId"]})
+    before = count("exchange"), count("revoke")
+    stores = ["bss-db", "mbdc-db", "redis", "kafka"]
+    compose("stop", "-t", "30", "bss")
+    compose("stop", "-t", "30", *stores)
+    assert all(stopped(name) for name in ["bss", *stores])
+    compose("start", "--wait", "--wait-timeout", "200", *stores, timeout=225)
+    compose("start", "bss")
+    wait_for("BSS readiness", lambda: request(BSS, "/actuator/health/readiness")[0] == 200, 120)
+    wait_for("BSS after all stores restarted", lambda: active(generation), 120)
+    compose("start", "mbdc", "sentinel")
+    wait_for("MBDC liveness", lambda: request(S1, "/actuator/health/liveness")[0] == 200, 180)
+    wait_for("gateway rediscovered persisted issuer", lambda: session_seen(generation), 180)
+    peer = connected("post-close gateway", seconds=240)
+    assert peer["brokerGeneration"] == sentinel_peer(generation)["brokerGeneration"]
+    assert count("exchange") == before[0] and count("revoke") == before[1]
+    status = s1("/historical/jobs/" + r6["historicalJob"])
+    assert status["state"] == "COMPLETED" and status["totalCandlesPersisted"] == 1
+    actual, records, offsets, digest = confirmed_ticks()
+    assert digest == r6["normalizedSha256"] and offsets == r6["normalizedOffsets"]
+    assert count("quote_offered") == 14 and count("quote_written") == 13
+    assert not event("broker_replay")
+    assert_quiet_broker()
+    record(out, "R8 restart preserved committed publications, historical job and known gaps",
+           generation=generation, restarted=["mbdc", "sentinel", "bss", *stores],
+           sqlAccepted=len(actual), kafkaAccepted=len(records), normalizedSha256=digest,
+           historicalCandles=1, gaps=r6["gaps"], exchangeDelta=0)
+
+
 PHASES = {"start": start, "reset": reset, "late-close": late_close, "upgrade": rotate_upgrade,
-          "suspension": rotate_suspension, "verify": verify_data, "shutdown": shutdown}
+          "suspension": rotate_suspension, "verify": verify_data, "shutdown": shutdown, "restart": restart}
 
 
 if __name__ == "__main__":

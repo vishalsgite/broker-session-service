@@ -79,7 +79,10 @@ class SessionStore {
     }
 
     Snapshot lock() {
-        return snapshot(VIEW + " FOR UPDATE OF scope");
+        // PostgreSQL can resume a waiting FOR UPDATE with an old snapshot of
+        // the joined session. Read both rows only after owning the scope lock.
+        jdbc.queryForObject("SELECT generation FROM session_scope WHERE singleton FOR UPDATE", Long.class);
+        return read();
     }
 
     private Snapshot snapshot(String sql) {

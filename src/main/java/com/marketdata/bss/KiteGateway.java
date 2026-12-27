@@ -118,7 +118,11 @@ final class KiteGateway {
             if (body.length > MAX_RESPONSE_BYTES) {
                 throw new BrokerFailure(Failure.UNVERIFIABLE, code);
             }
-            var envelope = json.readTree(body);
+            // Identity and outcome must not depend on the order of duplicate JSON members.
+            var envelope = json.reader()
+                    .with(tools.jackson.databind.DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
+                    .with(tools.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                    .readTree(body);
             if (response.isSuccessful() && "success".equals(value(envelope, "status"))) {
                 return envelope.path("data");
             }

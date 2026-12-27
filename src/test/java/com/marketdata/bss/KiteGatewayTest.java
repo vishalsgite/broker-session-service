@@ -62,6 +62,32 @@ class KiteGatewayTest {
     }
 
     @Test
+    void conflictingExchangeIdentityCannotBeSelectedByFieldOrder() throws IOException {
+        var mock = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        mock.createContext("/session/token", exchange -> {
+            try (exchange) {
+                exchange.getRequestBody().readAllBytes();
+                byte[] reply = """
+                        {"status":"success","data":{"user_id":"OTHER","user_id":"FIX123",
+                        "broker":"ZERODHA","access_token":"fixture-value","api_key":"fixture-key"}}
+                        """.getBytes(StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(200, reply.length);
+                exchange.getResponseBody().write(reply);
+            }
+        });
+        mock.start();
+        try {
+            var kite = new KiteGateway(settings(mock.getAddress().getPort()), JsonMapper.builder().build());
+            var error = catchThrowableOfType(KiteGateway.BrokerFailure.class,
+                    () -> kite.exchange("fixture-request-token"));
+            assertThat(error).as("ambiguous identity must withhold the grant").isNotNull();
+            assertThat(error.failure).isEqualTo(KiteGateway.Failure.UNVERIFIABLE);
+        } finally {
+            mock.stop(0);
+        }
+    }
+
+    @Test
     void expiryUsesTheNextIndiaCalendarDate() {
         assertThat(SessionService.kiteExpiry(Instant.parse("2026-12-18T18:29:59Z")))
                 .isEqualTo("2026-12-19T00:30:00Z");

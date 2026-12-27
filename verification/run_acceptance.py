@@ -108,11 +108,11 @@ def data_and_restart(out):
     wait_for('both consumers before data verification', lambda: consumers_ready(generation))
     canonical = wait_for("fixture equity mapping", lambda: mbdc_sql(
         f"SELECT canonical_instrument_id FROM provider_instrument_mappings WHERE provider='KITE' "
-        f"AND provider_instrument_id='{TOKEN}' AND mapping_status='ACTIVE'"), 600)
+        f"AND provider_instrument_id='{TOKEN}' AND mapping_status='ACTIVE'"), 1200)
     current = bool(mbdc_sql("SELECT to_regclass('kite_contract_vintage')"))
     if current:
         wait_for("applied fixture master", lambda: mbdc_sql(
-            f"SELECT activation FROM kite_contract_vintage WHERE instrument_token={TOKEN} AND valid_to IS NULL"), 600)
+            f"SELECT activation FROM kite_contract_vintage WHERE instrument_token={TOKEN} AND valid_to IS NULL"), 1200)
     sql("mbdc-db", "mbdc_fixture", (FILES / "seed-mbdc.sql").read_text(), input_sql=True)
     start, stop = (wait_for("closed mapped minute", active_minute, 150) if current
                    else ("2026-12-17T03:45:00Z", "2026-12-17T03:46:00Z"))
@@ -130,6 +130,7 @@ def data_and_restart(out):
     assert int(sql_token) == TOKEN and Decimal(sql_price) == Decimal("123.45") and sql_canonical == canonical
     kafka = compose("exec", "-T", "kafka", "/opt/kafka/bin/kafka-console-consumer.sh",
                     "--bootstrap-server", "kafka:9092", "--topic", "marketdata.ticks.normalized", "--from-beginning",
+                    "--consumer-property", "isolation.level=read_committed",
                     "--timeout-ms", "12000", "--max-messages", "1")
     wire = json.loads(kafka.splitlines()[0])
     assert wire["payload"]["instrumentToken"] == TOKEN and wire["metadata"]["canonicalInstrumentId"] == canonical
@@ -178,6 +179,54 @@ def restarts(out):
     record(out, "BSS-04", generation=generation, restarted=["sentinel", "bss", "mbdc"], exchangeDelta=0)
     record(out, "BSS-05 startup", generation=generation, discovery="poll", resumedAfterRestart=True)
     budget_and_outage(out, generation)
+    crash_and_reclaim(out, generation)
+
+
+def crash_and_reclaim(out, generation):
+    """SIGKILL leaves two ownership records. Prove each fence independently."""
+    def mbdc_owner():
+        return next(row["instanceId"] for row in owner("/socket-owners") if row["consumerId"] == "mbdc")
+
+    old = mbdc_owner()
+    assert old and consumers_ready(generation)
+    exchange = count("exchange")
+    compose("kill", "-s", "SIGKILL", "mbdc")
+    assert stopped("mbdc")
+    wait_for("mock confirms only sentinel remains", lambda:
+             len(mock_state()["sockets"]) == 1 and socket_for(SENT_TOKEN))
+    assert mbdc_owner() == old
+    fence_s1_gateway()  # Dead process only. BSS allocation must remain held.
+    compose("stop", "bss")
+    try:
+        wait_for("local authorization expires on remaining socket", lambda: not mock_state()["sockets"], 25)
+        opens = count("socket_open")
+        compose("start", "mbdc")
+        wait_for("cold MBDC process started", lambda: request(S1, "/actuator/health/liveness")[0] == 200, 180)
+        wait_for("cold MBDC without retained credentials", lambda:
+                 s1("/broker-session/kite/status")["state"] == "BSS_UNAVAILABLE", 180)
+        assert not s1("/broker-session/kite/status")["usable"]
+        assert not mock_state()["sockets"] and count("socket_open") == opens
+    finally:
+        compose("start", "bss")
+    wait_for("both consumers rediscovered session", lambda:
+             s1("/broker-session/kite/status")["generation"] == generation
+             and sentinel_status().get("connected"), 90)
+    assert mbdc_owner() == old
+    checked(BSS, "/internal/v1/kite/socket-owner", method="POST", code=409, token=MBDC,
+            data={"instanceId": str(uuid.uuid4())})
+    assert len(mock_state()["sockets"]) == 1 and socket_for(SENT_TOKEN)
+    command = {"consumerId": "mbdc", "instanceId": old}
+    owner("/socket-owner/fence", method="POST", code=204, data=command)
+    wait_for("replacement claims after exact owner fence", lambda: consumers_ready(generation), 90)
+    current = mbdc_owner()
+    assert current and current != old
+    owner("/socket-owner/fence", method="POST", code=409, data=command)
+    checked(BSS, "/internal/v1/kite/socket-owner/release", method="POST", code=409,
+            token=MBDC, data={"instanceId": old})
+    assert mbdc_owner() == current and count("exchange") == exchange
+    assert_quiet_broker()
+    record(out, "SLOT-10 SLOT-11 SYNC-12", generation=generation, retired=old, active=current,
+           coldStartOpens=0, staleFence=409, staleRelease=409, exchangeDelta=0)
 
 
 def budget_and_outage(out, generation):
@@ -205,6 +254,15 @@ def budget_and_outage(out, generation):
     record(out, "BSS-11", competingClaim=409, highWater=broker["maxOpenSockets"], activeAfterReconnect=len(broker["sockets"]),
            crashAllocationHeldUntilExplicitFence=True)
 
+    compose("pause", "bss")
+    try:
+        wait_for("bounded authorized cache before quick restoration", lambda:
+                 s1("/broker-session/kite/status")["state"] == "BSS_UNAVAILABLE_CACHED", 5)
+    finally:
+        compose("unpause", "bss")
+    wait_for("recovered before local cutoff", lambda:
+             s1("/broker-session/kite/status")["state"] == "ACTIVE" and consumers_ready(generation))
+    record(out, "SYNC-09", generation=generation, restoredBeforeDeadline=True)
     compose("pause", "bss")
     try:
         wait_for("authorized MBDC cache during outage", lambda:

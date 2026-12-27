@@ -21,7 +21,7 @@ services:
     volumes:
       - ./init-bss.sql:/docker-entrypoint-initdb.d/00-bss.sql:ro
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "fixture", "-d", "bss_fixture"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "fixture", "-d", "bss_fixture"]
       interval: 2s
       timeout: 2s
       retries: 30
@@ -33,7 +33,7 @@ services:
       POSTGRES_USER: fixture
       POSTGRES_PASSWORD: fixture-db-password
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "fixture", "-d", "mbdc_fixture"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "fixture", "-d", "mbdc_fixture"]
       interval: 2s
       timeout: 2s
       retries: 30
